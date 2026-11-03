@@ -1,0 +1,9 @@
+
+class Stalls{
+private:
+    
+public:
+ 
+};
+
+
