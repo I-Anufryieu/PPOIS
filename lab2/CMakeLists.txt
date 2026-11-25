@@ -17,6 +17,11 @@ set(INCLUDE_DIRS
 set(CORE_SOURCES
     src/Employees/Person.cpp
     src/Employees/Employee.cpp
+    src/Employees/Actor.cpp
+    src/Employees/Director.cpp
+    src/Employees/Scenographer.cpp
+    src/Employees/SoundEngineer.cpp
+    src/Employees/LightingEngineer.cpp
     src/exceptions/TheatreException.cpp    src/exceptions/ActorUnavailableException.cpp
     src/exceptions/InvalidDiscountException.cpp
     src/exceptions/InvalidTicketException.cpp
