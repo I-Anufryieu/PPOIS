@@ -15,8 +15,9 @@ set(INCLUDE_DIRS
 )
 
 set(CORE_SOURCES
-    src/exceptions/TheatreException.cpp
-    src/exceptions/ActorUnavailableException.cpp
+    src/Employees/Person.cpp
+    src/Employees/Employee.cpp
+    src/exceptions/TheatreException.cpp    src/exceptions/ActorUnavailableException.cpp
     src/exceptions/InvalidDiscountException.cpp
     src/exceptions/InvalidTicketException.cpp
     src/exceptions/InvalidTokenStateException.cpp
