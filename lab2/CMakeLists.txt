@@ -22,6 +22,11 @@ set(CORE_SOURCES
     src/Employees/Scenographer.cpp
     src/Employees/SoundEngineer.cpp
     src/Employees/LightingEngineer.cpp
+    src/Employees/MakeupArtist.cpp
+    src/Employees/CostumeDesigner.cpp
+    src/Employees/Administrator.cpp
+    src/Employees/Usher.cpp
+    src/Employees/Troupe.cpp
     src/exceptions/TheatreException.cpp    src/exceptions/ActorUnavailableException.cpp
     src/exceptions/InvalidDiscountException.cpp
     src/exceptions/InvalidTicketException.cpp
