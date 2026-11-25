@@ -1,8 +1,18 @@
-#include <stdexcept>
-#include <string>
+#pragma once
 
-class TheatreException : public std::runtime_error{
-public:
-    explicit TheatreException(const std::string& message) 
-        : std::runtime_error(message) {}    
-};
+#include "ActorUnavailableException.hpp"
+#include "InvalidDiscountException.hpp"
+#include "InvalidTicketException.hpp"
+#include "InvalidTokenStateException.hpp"
+#include "NoAvailableTokensException.hpp"
+#include "NotEnoughFundsException.hpp"
+#include "PaymentDeclinedException.hpp"
+#include "PerformanceNotFoundException.hpp"
+#include "ScheduleConflictException.hpp"
+#include "SeatAlreadySoldException.hpp"
+#include "SeatNotFoundException.hpp"
+#include "TheatreException.hpp"
+#include "TicketOfficeClosedException.hpp"
+#include "TokenAlreadyIssuedException.hpp"
+#include "TokenAlreadyLostException.hpp"
+#include "WardrobeAlreadyClosedException.hpp"

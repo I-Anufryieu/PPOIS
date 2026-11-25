@@ -18,5 +18,9 @@ latex/
 *.gcda
 *.gcov
 
+coverage/
+.cache/
+compile_commands.json
+
 
 

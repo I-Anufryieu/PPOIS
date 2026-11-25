@@ -11,13 +11,11 @@ Wardrobe::Wardrobe(int capacity){
 }
 
 void Wardrobe::open(){
-    if(!is_open_) set_state(true);
-    else throw WardrobeAlreadyOpenException("Гардероб уже открыт");
+    if(!is_open_) is_open_ = true;
 }
 
 void Wardrobe::close() {
-    if (is_open_) set_state(false);
-    else throw WardrobeAlreadyClosedException("Гардероб уже закрыт");   
+    if (is_open_) is_open_ = false;
 }
 
 Token& Wardrobe::find_free_token(){

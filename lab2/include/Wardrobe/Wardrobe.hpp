@@ -14,7 +14,6 @@ private:
     
 public:
     Wardrobe(int);
-    bool set_state(bool state){ is_open_ = state; }
     bool is_open(){ return is_open_; }
     void open();
     void close();

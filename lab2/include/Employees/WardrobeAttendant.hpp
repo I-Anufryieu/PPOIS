@@ -1,7 +1,6 @@
 #pragma once
 #include "Wardrobe.hpp"
 
-class Wardrobe;
 
 class WardrobeAttendant{
 private:
