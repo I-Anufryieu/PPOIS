@@ -11,6 +11,7 @@ set(INCLUDE_DIRS
     "${INCLUDE_ROOT}/Auditorium"
     "${INCLUDE_ROOT}/Ticketing"
     "${INCLUDE_ROOT}/Finance"
+    "${INCLUDE_ROOT}/Subscriptions"
     "${INCLUDE_ROOT}/Employees"
     "${INCLUDE_ROOT}/Wardrobe"
     "${INCLUDE_ROOT}/exceptions"
@@ -32,6 +33,8 @@ set(CORE_SOURCES
     src/Employees/Cashier.cpp
     src/Finance/Payment.cpp
     src/Finance/FinancialReport.cpp
+    src/Subscriptions/SubscriptionPlan.cpp
+    src/Subscriptions/Subscription.cpp
     src/Auditorium/Seat.cpp
     src/Auditorium/SeatRow.cpp
     src/Auditorium/AuditoriumZone.cpp
