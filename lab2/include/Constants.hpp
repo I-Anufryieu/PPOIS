@@ -16,5 +16,8 @@ inline constexpr double PARTERRE_BOXES_PRICE_MULTIPLIER = 2.0;
 inline constexpr double BOX_PRICE_MULTIPLIER = 2.5;
 inline constexpr int MIN_INTENSITY_PERCENT = 0;
 inline constexpr int MAX_INTENSITY_PERCENT = 100;
+inline constexpr int MIN_DISCOUNT_PERCENT = 0;
+inline constexpr int MAX_DISCOUNT_PERCENT = 100;
+inline constexpr double PERCENT_SCALE = 100.0;
 
 }

@@ -9,6 +9,7 @@ set(INCLUDE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set(INCLUDE_DIRS
     "${INCLUDE_ROOT}"
     "${INCLUDE_ROOT}/Auditorium"
+    "${INCLUDE_ROOT}/Ticketing"
     "${INCLUDE_ROOT}/Employees"
     "${INCLUDE_ROOT}/Wardrobe"
     "${INCLUDE_ROOT}/exceptions"
@@ -41,6 +42,9 @@ set(CORE_SOURCES
     src/Auditorium/Curtain.cpp
     src/Auditorium/Stage.cpp
     src/Auditorium/Auditorium.cpp
+    src/Ticketing/PriceCategory.cpp
+    src/Ticketing/Discount.cpp
+    src/Ticketing/Ticket.cpp
     src/exceptions/TheatreException.cpp
     src/exceptions/ActorUnavailableException.cpp
     src/exceptions/InvalidDiscountException.cpp
