@@ -36,6 +36,11 @@ set(CORE_SOURCES
     src/Auditorium/RearStalls.cpp
     src/Auditorium/ParterreBoxes.cpp
     src/Auditorium/Box.cpp
+    src/Auditorium/SoundEquipment.cpp
+    src/Auditorium/LightingEquipment.cpp
+    src/Auditorium/Curtain.cpp
+    src/Auditorium/Stage.cpp
+    src/Auditorium/Auditorium.cpp
     src/exceptions/TheatreException.cpp
     src/exceptions/ActorUnavailableException.cpp
     src/exceptions/InvalidDiscountException.cpp

@@ -14,5 +14,7 @@ inline constexpr double STALLS_PRICE_MULTIPLIER = 1.5;
 inline constexpr double REAR_STALLS_PRICE_MULTIPLIER = 0.9;
 inline constexpr double PARTERRE_BOXES_PRICE_MULTIPLIER = 2.0;
 inline constexpr double BOX_PRICE_MULTIPLIER = 2.5;
+inline constexpr int MIN_INTENSITY_PERCENT = 0;
+inline constexpr int MAX_INTENSITY_PERCENT = 100;
 
 }
