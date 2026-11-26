@@ -8,5 +8,11 @@ inline constexpr double MONTHS_PER_YEAR = 12.0;
 inline constexpr double MAX_RAISE_PERCENT = 100.0;
 inline constexpr int MIN_CERTIFICATION_LEVEL = 1;
 inline constexpr int MAX_CERTIFICATION_LEVEL = 5;
+inline constexpr double BALCONY_PRICE_MULTIPLIER = 0.7;
+inline constexpr double DRESS_CIRCLE_PRICE_MULTIPLIER = 1.2;
+inline constexpr double STALLS_PRICE_MULTIPLIER = 1.5;
+inline constexpr double REAR_STALLS_PRICE_MULTIPLIER = 0.9;
+inline constexpr double PARTERRE_BOXES_PRICE_MULTIPLIER = 2.0;
+inline constexpr double BOX_PRICE_MULTIPLIER = 2.5;
 
 }

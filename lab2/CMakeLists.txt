@@ -27,7 +27,17 @@ set(CORE_SOURCES
     src/Employees/Administrator.cpp
     src/Employees/Usher.cpp
     src/Employees/Troupe.cpp
-    src/exceptions/TheatreException.cpp    src/exceptions/ActorUnavailableException.cpp
+    src/Auditorium/Seat.cpp
+    src/Auditorium/SeatRow.cpp
+    src/Auditorium/AuditoriumZone.cpp
+    src/Auditorium/Balcony.cpp
+    src/Auditorium/DressCircle.cpp
+    src/Auditorium/Stalls.cpp
+    src/Auditorium/RearStalls.cpp
+    src/Auditorium/ParterreBoxes.cpp
+    src/Auditorium/Box.cpp
+    src/exceptions/TheatreException.cpp
+    src/exceptions/ActorUnavailableException.cpp
     src/exceptions/InvalidDiscountException.cpp
     src/exceptions/InvalidTicketException.cpp
     src/exceptions/InvalidTokenStateException.cpp

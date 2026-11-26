@@ -1,5 +1,5 @@
 #include "Balcony.hpp"
-#include "DressСircle.hpp"
+#include "DressCircle.hpp"
 #include "Stalls.hpp"
 #include "RearStalls.hpp"
 #include "ParterreBoxes.hpp"

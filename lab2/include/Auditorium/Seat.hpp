@@ -1,18 +1,25 @@
+#pragma once
 
-enum class Seat_category{
-    Balcony,
-    DressCircle,
-    ParterreBoxes,
-    RearStalls,
-    Stalls
-};
+#include <string>
 
-class Seat{
+class Seat {
+public:
+    Seat(int row, int number);
+    ~Seat() = default;
+
+    void reserve();
+    void release();
+    bool is_available() const;
+    std::string get_label() const;
+
+    int get_row() const;
+    int get_number() const;
+
+    bool operator<(const Seat& other) const;
+    bool operator==(const Seat& other) const;
+
 private:
     int row_;
     int number_;
-    Seat_category seat_category_;
-    bool is_issued_;
-public:
-
+    bool is_issued_ = false;
 };

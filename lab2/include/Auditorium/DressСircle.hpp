@@ -1,8 +1,0 @@
-
-
-class DressCircle{
-private:
-
-public:
-
-};
