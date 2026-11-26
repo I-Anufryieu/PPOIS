@@ -21,5 +21,7 @@ inline constexpr int MAX_DISCOUNT_PERCENT = 100;
 inline constexpr double PERCENT_SCALE = 100.0;
 inline constexpr double RESERVATION_DEPOSIT_PERCENT = 20.0;
 inline constexpr int DEFAULT_RESERVATION_HOLD_HOURS = 24;
+inline constexpr double MIN_TAX_PERCENT = 0.0;
+inline constexpr double MAX_TAX_PERCENT = 100.0;
 
 }
