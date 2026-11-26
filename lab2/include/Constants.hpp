@@ -23,5 +23,6 @@ inline constexpr double RESERVATION_DEPOSIT_PERCENT = 20.0;
 inline constexpr int DEFAULT_RESERVATION_HOLD_HOURS = 24;
 inline constexpr double MIN_TAX_PERCENT = 0.0;
 inline constexpr double MAX_TAX_PERCENT = 100.0;
+inline constexpr int LONG_SCENE_MINUTES = 30;
 
 }
