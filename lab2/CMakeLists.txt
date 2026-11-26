@@ -14,6 +14,7 @@ set(INCLUDE_DIRS
     "${INCLUDE_ROOT}/Subscriptions"
     "${INCLUDE_ROOT}/Repertoire"
     "${INCLUDE_ROOT}/Casting"
+    "${INCLUDE_ROOT}/Schedule"
     "${INCLUDE_ROOT}/Employees"
     "${INCLUDE_ROOT}/Wardrobe"
     "${INCLUDE_ROOT}/exceptions"
@@ -44,6 +45,10 @@ set(CORE_SOURCES
     src/Casting/Role.cpp
     src/Casting/Cast.cpp
     src/Casting/Performance.cpp
+    src/Schedule/Rehearsal.cpp
+    src/Schedule/Schedule.cpp
+    src/Schedule/ShowSession.cpp
+    src/Schedule/Poster.cpp
     src/Auditorium/Seat.cpp
     src/Auditorium/SeatRow.cpp
     src/Auditorium/AuditoriumZone.cpp
