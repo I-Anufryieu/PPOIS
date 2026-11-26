@@ -45,6 +45,8 @@ set(CORE_SOURCES
     src/Ticketing/PriceCategory.cpp
     src/Ticketing/Discount.cpp
     src/Ticketing/Ticket.cpp
+    src/Ticketing/Reservation.cpp
+    src/Ticketing/TicketOffice.cpp
     src/exceptions/TheatreException.cpp
     src/exceptions/ActorUnavailableException.cpp
     src/exceptions/InvalidDiscountException.cpp

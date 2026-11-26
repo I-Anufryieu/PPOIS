@@ -19,5 +19,7 @@ inline constexpr int MAX_INTENSITY_PERCENT = 100;
 inline constexpr int MIN_DISCOUNT_PERCENT = 0;
 inline constexpr int MAX_DISCOUNT_PERCENT = 100;
 inline constexpr double PERCENT_SCALE = 100.0;
+inline constexpr double RESERVATION_DEPOSIT_PERCENT = 20.0;
+inline constexpr int DEFAULT_RESERVATION_HOLD_HOURS = 24;
 
 }
