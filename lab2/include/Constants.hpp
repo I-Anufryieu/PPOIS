@@ -24,5 +24,9 @@ inline constexpr int DEFAULT_RESERVATION_HOLD_HOURS = 24;
 inline constexpr double MIN_TAX_PERCENT = 0.0;
 inline constexpr double MAX_TAX_PERCENT = 100.0;
 inline constexpr int LONG_SCENE_MINUTES = 30;
+inline constexpr int MIN_START_HOUR = 0;
+inline constexpr int MAX_START_HOUR = 23;
+inline constexpr int UNASSIGNED_ACTOR_ID = -1;
+inline constexpr int MINUTES_PER_HOUR = 60;
 
 }

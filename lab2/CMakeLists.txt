@@ -13,6 +13,7 @@ set(INCLUDE_DIRS
     "${INCLUDE_ROOT}/Finance"
     "${INCLUDE_ROOT}/Subscriptions"
     "${INCLUDE_ROOT}/Repertoire"
+    "${INCLUDE_ROOT}/Casting"
     "${INCLUDE_ROOT}/Employees"
     "${INCLUDE_ROOT}/Wardrobe"
     "${INCLUDE_ROOT}/exceptions"
@@ -40,6 +41,9 @@ set(CORE_SOURCES
     src/Repertoire/Scene.cpp
     src/Repertoire/Act.cpp
     src/Repertoire/Play.cpp
+    src/Casting/Role.cpp
+    src/Casting/Cast.cpp
+    src/Casting/Performance.cpp
     src/Auditorium/Seat.cpp
     src/Auditorium/SeatRow.cpp
     src/Auditorium/AuditoriumZone.cpp
