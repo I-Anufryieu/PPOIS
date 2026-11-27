@@ -1,8 +1,0 @@
-
-
-class BoxOffice{
-private:
-
-public:
-
-};

@@ -17,6 +17,7 @@ set(INCLUDE_DIRS
     "${INCLUDE_ROOT}/Schedule"
     "${INCLUDE_ROOT}/Employees"
     "${INCLUDE_ROOT}/Wardrobe"
+    "${INCLUDE_ROOT}/Core"
     "${INCLUDE_ROOT}/exceptions"
 )
 
@@ -55,6 +56,9 @@ set(CORE_SOURCES
     src/Wardrobe/WardrobeRecord.cpp
     src/Wardrobe/LostItemClaim.cpp
     src/Wardrobe/Wardrobe.cpp
+    src/Core/Spectator.cpp
+    src/Core/BoxOffice.cpp
+    src/Core/Theatre.cpp
     src/Auditorium/Seat.cpp
     src/Auditorium/SeatRow.cpp
     src/Auditorium/AuditoriumZone.cpp
