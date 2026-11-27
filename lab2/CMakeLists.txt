@@ -52,6 +52,9 @@ set(CORE_SOURCES
     src/Wardrobe/ClothingItem.cpp
     src/Wardrobe/Hanger.cpp
     src/Wardrobe/Token.cpp
+    src/Wardrobe/WardrobeRecord.cpp
+    src/Wardrobe/LostItemClaim.cpp
+    src/Wardrobe/Wardrobe.cpp
     src/Auditorium/Seat.cpp
     src/Auditorium/SeatRow.cpp
     src/Auditorium/AuditoriumZone.cpp
