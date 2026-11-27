@@ -1,16 +1,20 @@
 #pragma once
-#include "ClothingItem.hpp"
-#include <vector>
-#include <memory>
 
-class Hanger{
-private:
-    int id_;
-    std::vector<std::unique_ptr<ClothingItem>> items_;
+class Hanger {
 public:
-    explicit Hanger(int id) : id_(id) {}
-    bool is_empty() const { return items_.empty(); }
-    int get_id(){ return id_; }
-    void add_item(std::unique_ptr<ClothingItem> item){ items_.push_back(std::move(item)); }
-    std::vector<std::unique_ptr<ClothingItem>> give_items(){ return std::move(items_); }
+    explicit Hanger(int number);
+    ~Hanger() = default;
+
+    void hang(int item_id);
+    void free();
+    bool is_free() const;
+
+    int get_number() const;
+    bool is_occupied() const;
+    int get_item_id() const;
+
+private:
+    int number_;
+    bool is_occupied_ = false;
+    int item_id_ = 0;
 };

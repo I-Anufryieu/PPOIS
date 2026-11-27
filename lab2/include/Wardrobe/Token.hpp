@@ -1,21 +1,22 @@
 #pragma once
 
-enum class Token_status{
-    Available,
-    Issued,
-    Lost
-};
-
-
-class Token{
-private:
-    int token_id_;    
-    Token_status status_ = Token_status::Available;
+class Token {
 public:
-    const int get_id() const { return token_id_; }
-    const Token_status get_status() const { return status_; }
-    void return_token(){ status_ = Token_status::Available; }
-    void issue_token();
-    void mark_lost();
-};
+    Token(int token_id, int number);
+    ~Token() = default;
 
+    void issue();
+    void return_token();
+    void mark_lost();
+
+    int get_token_id() const;
+    int get_number() const;
+    bool is_issued() const;
+    bool is_lost() const;
+
+private:
+    int token_id_;
+    int number_;
+    bool is_issued_ = false;
+    bool is_lost_ = false;
+};
