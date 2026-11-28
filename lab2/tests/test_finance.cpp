@@ -139,6 +139,7 @@ TEST_CASE("Financial report accumulates operations", "[finance]") {
     REQUIRE(report.get_title() == "Итоги месяца");
     REQUIRE(report.get_income() == 0.0);
     REQUIRE(report.get_expenses() == 0.0);
+    REQUIRE(report.get_refunds() == 0.0);
     REQUIRE(report.get_operations().empty());
     REQUIRE_FALSE(report.is_profitable());
     report.add_income(5000.0);
@@ -162,4 +163,26 @@ TEST_CASE("Financial report detects loss", "[finance]") {
     REQUIRE_THROWS_AS(report.add_expense(0.0), TheatreException);
     REQUIRE_THROWS_AS(report.add_expense(-1.0), TheatreException);
     REQUIRE_THROWS_AS(FinancialReport(""), TheatreException);
+}
+
+TEST_CASE("Financial report accounts for refunds", "[finance]") {
+    FinancialReport report("Итоги месяца");
+    report.add_income(1000.0);
+    report.add_refund(400.0);
+    REQUIRE(report.get_income() == 1000.0);
+    REQUIRE(report.get_expenses() == 0.0);
+    REQUIRE(report.get_refunds() == 400.0);
+    REQUIRE(report.calculate_profit() == 600.0);
+    REQUIRE(report.is_profitable());
+    REQUIRE(report.get_operations().back() == "Возврат: 400.000000");
+    REQUIRE_THROWS_AS(report.add_refund(0.0), TheatreException);
+    REQUIRE_THROWS_AS(report.add_refund(-1.0), TheatreException);
+}
+
+TEST_CASE("Financial report loses profit after full refund", "[finance]") {
+    FinancialReport report("Итоги месяца");
+    report.add_income(100.0);
+    report.add_refund(100.0);
+    REQUIRE(report.calculate_profit() == 0.0);
+    REQUIRE_FALSE(report.is_profitable());
 }

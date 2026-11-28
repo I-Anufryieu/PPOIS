@@ -26,8 +26,16 @@ void FinancialReport::add_expense(double amount) {
     operations_.push_back("Расход: " + std::to_string(amount));
 }
 
+void FinancialReport::add_refund(double amount) {
+    if (amount <= 0.0) {
+        throw TheatreException("Сумма возврата должна быть положительной");
+    }
+    refunds_ += amount;
+    operations_.push_back("Возврат: " + std::to_string(amount));
+}
+
 double FinancialReport::calculate_profit() const {
-    return income_ - expenses_;
+    return income_ - expenses_ - refunds_;
 }
 
 bool FinancialReport::is_profitable() const {
@@ -44,6 +52,10 @@ double FinancialReport::get_income() const {
 
 double FinancialReport::get_expenses() const {
     return expenses_;
+}
+
+double FinancialReport::get_refunds() const {
+    return refunds_;
 }
 
 const std::vector<std::string>& FinancialReport::get_operations() const {
