@@ -17,9 +17,8 @@ Spectator::Spectator(std::string full_name, int age)
 
 Ticket Spectator::buy_ticket(TicketOffice& office, const std::string& zone, int row, int seat,
                              double price) {
-    Ticket ticket = office.sell_ticket(zone, row, seat, price);
-    ticket_id_ = ticket.get_ticket_id();
-    return ticket;
+    ticket_id_ = office.sell_ticket(zone, row, seat, price).get_ticket_id();
+    return office.get_tickets().back();
 }
 
 void Spectator::accept_token(int token_number) {
