@@ -8,3 +8,6 @@ InvalidCoordinatesException::InvalidCoordinatesException(const std::string& mess
 
 InvalidTimeZoneException::InvalidTimeZoneException(const std::string& message)
     : WeatherException(message) {}
+
+InvalidDateRangeException::InvalidDateRangeException(const std::string& message)
+    : WeatherException(message) {}

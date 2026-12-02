@@ -14,3 +14,5 @@ inline constexpr double MAX_ALTITUDE_M = 9000.0;
 inline constexpr int MIN_UTC_OFFSET_MINUTES = -12 * 60;
 inline constexpr int MAX_UTC_OFFSET_MINUTES = 14 * 60;
 inline constexpr int MINUTES_PER_HOUR = 60;
+inline constexpr int HOURS_PER_DAY = 24;
+inline constexpr int SECONDS_PER_HOUR = 3600;

@@ -2,6 +2,8 @@
 #include "catch.hpp"
 
 #include "Coordinates.hpp"
+#include "DateRange.hpp"
+#include "GeoLocation.hpp"
 #include "TimeZone.hpp"
 #include "WeatherExceptions.hpp"
 
@@ -113,7 +115,106 @@ TEST_CASE("Time zones compare by name and offset", "[core]") {
     REQUIRE_FALSE(first.is_same(other_offset));
 }
 
+TEST_CASE("Geo location stores its administrative data", "[core]") {
+    const GeoLocation location("Минск", Coordinates(53.9, 27.5667), TimeZone("Europe/Minsk", 180),
+                               "Беларусь", "Минская область");
+
+    REQUIRE(location.name() == "Минск");
+    REQUIRE(location.country() == "Беларусь");
+    REQUIRE(location.region() == "Минская область");
+    REQUIRE(location.coordinates().latitude() == Approx(53.9));
+    REQUIRE(location.time_zone().name() == "Europe/Minsk");
+    REQUIRE(location.describe() == "Минск (Беларусь, Минская область)");
+    REQUIRE(location.is_valid());
+}
+
+TEST_CASE("Geo location rejects empty administrative fields", "[core]") {
+    const Coordinates coordinates(0.0, 0.0);
+    const TimeZone utc("UTC", 0);
+
+    REQUIRE_THROWS_AS(GeoLocation("", coordinates, utc, "Страна", "Регион"),
+                      InvalidCoordinatesException);
+    REQUIRE_THROWS_AS(GeoLocation("Город", coordinates, utc, "", "Регион"),
+                      InvalidCoordinatesException);
+    REQUIRE_THROWS_AS(GeoLocation("Город", coordinates, utc, "Страна", ""),
+                      InvalidCoordinatesException);
+}
+
+TEST_CASE("Geo location calculates distance and compares areas", "[core]") {
+    const TimeZone utc("UTC", 0);
+    const GeoLocation origin("Точка А", Coordinates(0.0, 0.0), utc, "Страна", "Регион");
+    const GeoLocation nearby("Точка Б", Coordinates(0.0, 1.0), utc, "Страна", "Регион");
+    const GeoLocation other_area("Точка В", Coordinates(0.0, 1.0), utc, "Другая", "Регион");
+
+    REQUIRE(origin.distance_to(nearby) == Approx(111.19).epsilon(0.01));
+    REQUIRE(origin.is_same_area(nearby));
+    REQUIRE_FALSE(origin.is_same_area(other_area));
+}
+
+TEST_CASE("Date range stores its boundaries", "[core]") {
+    const Timestamp start{};
+    const Timestamp end = start + std::chrono::hours(2);
+    const DateRange range(start, end);
+
+    REQUIRE(range.start() == start);
+    REQUIRE(range.end() == end);
+    REQUIRE(range.duration_hours() == Approx(2.0));
+}
+
+TEST_CASE("Date range rejects an inverted period", "[core]") {
+    const Timestamp start{};
+    const Timestamp end = start + std::chrono::hours(1);
+
+    REQUIRE_THROWS_AS(DateRange(end, start), InvalidDateRangeException);
+}
+
+TEST_CASE("Date range checks membership including boundaries", "[core]") {
+    const Timestamp start{};
+    const Timestamp end = start + std::chrono::hours(2);
+    const DateRange range(start, end);
+
+    REQUIRE(range.contains(start));
+    REQUIRE(range.contains(start + std::chrono::hours(1)));
+    REQUIRE(range.contains(end));
+    REQUIRE_FALSE(range.contains(start - std::chrono::minutes(1)));
+    REQUIRE_FALSE(range.contains(end + std::chrono::minutes(1)));
+}
+
+TEST_CASE("Date range detects overlaps", "[core]") {
+    const Timestamp start{};
+    const DateRange first(start, start + std::chrono::hours(4));
+    const DateRange overlapping(start + std::chrono::hours(2), start + std::chrono::hours(6));
+    const DateRange touching(start + std::chrono::hours(4), start + std::chrono::hours(6));
+    const DateRange disjoint(start + std::chrono::hours(5), start + std::chrono::hours(7));
+
+    REQUIRE(first.overlaps(overlapping));
+    REQUIRE(overlapping.overlaps(first));
+    REQUIRE(first.overlaps(touching));
+    REQUIRE_FALSE(first.overlaps(disjoint));
+    REQUIRE_FALSE(disjoint.overlaps(first));
+}
+
+TEST_CASE("Date range splits long periods by day", "[core]") {
+    const Timestamp start{};
+    const DateRange one_day(start, start + std::chrono::hours(24));
+    const DateRange twenty_five_hours(start, start + std::chrono::hours(25));
+    const DateRange empty(start, start);
+
+    const auto one_day_parts = one_day.split_by_day();
+    const auto twenty_five_hour_parts = twenty_five_hours.split_by_day();
+    const auto empty_parts = empty.split_by_day();
+
+    REQUIRE(one_day_parts.size() == 1);
+    REQUIRE(one_day_parts.front().duration_hours() == Approx(24.0));
+    REQUIRE(twenty_five_hour_parts.size() == 2);
+    REQUIRE(twenty_five_hour_parts.front().duration_hours() == Approx(24.0));
+    REQUIRE(twenty_five_hour_parts.back().duration_hours() == Approx(1.0));
+    REQUIRE(empty_parts.empty());
+}
+
 TEST_CASE("Core exceptions derive from WeatherException", "[core]") {
     REQUIRE_THROWS_AS(Coordinates(91.0, 0.0), WeatherException);
     REQUIRE_THROWS_AS(TimeZone("", 0), WeatherException);
+    REQUIRE_THROWS_AS(DateRange(Timestamp{}, Timestamp{} - std::chrono::hours(1)),
+                      WeatherException);
 }

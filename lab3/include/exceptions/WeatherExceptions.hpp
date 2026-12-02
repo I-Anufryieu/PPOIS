@@ -17,3 +17,8 @@ class InvalidTimeZoneException : public WeatherException {
 public:
     explicit InvalidTimeZoneException(const std::string& message);
 };
+
+class InvalidDateRangeException : public WeatherException {
+public:
+    explicit InvalidDateRangeException(const std::string& message);
+};
