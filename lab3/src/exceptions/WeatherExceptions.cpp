@@ -1,0 +1,10 @@
+#include "WeatherExceptions.hpp"
+
+WeatherException::WeatherException(const std::string& message)
+    : std::runtime_error(message) {}
+
+InvalidCoordinatesException::InvalidCoordinatesException(const std::string& message)
+    : WeatherException(message) {}
+
+InvalidTimeZoneException::InvalidTimeZoneException(const std::string& message)
+    : WeatherException(message) {}
