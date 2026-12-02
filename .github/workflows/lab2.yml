@@ -4,12 +4,10 @@ on:
   push:
     paths:
       - 'lab2/**'
-      - 'tools/**'
       - '.github/workflows/lab2.yml'
   pull_request:
     paths:
       - 'lab2/**'
-      - 'tools/**'
       - '.github/workflows/lab2.yml'
 
 permissions:
@@ -32,14 +30,22 @@ jobs:
       - name: Lint
         run: |
           cppcheck \
+            --std=c++17 \
             --enable=warning,performance,portability \
             --inline-suppr \
             --suppress=missingIncludeSystem \
             --error-exitcode=1 \
-            -i lab2/tests -i lab2/build \
+            -i lab2/tests \
             -I lab2/include \
             -I lab2/include/Auditorium \
+            -I lab2/include/Casting \
+            -I lab2/include/Core \
             -I lab2/include/Employees \
+            -I lab2/include/Finance \
+            -I lab2/include/Repertoire \
+            -I lab2/include/Schedule \
+            -I lab2/include/Subscriptions \
+            -I lab2/include/Ticketing \
             -I lab2/include/Wardrobe \
             -I lab2/include/exceptions \
             lab2/src lab2/app
