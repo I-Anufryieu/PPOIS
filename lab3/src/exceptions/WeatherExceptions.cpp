@@ -23,3 +23,9 @@ SensorUnavailableException::SensorUnavailableException(const std::string& messag
 
 DuplicateStationException::DuplicateStationException(const std::string& message)
     : WeatherException(message) {}
+
+InvalidForecastException::InvalidForecastException(const std::string& message)
+    : WeatherException(message) {}
+
+ForecastUnavailableException::ForecastUnavailableException(const std::string& message)
+    : WeatherException(message) {}

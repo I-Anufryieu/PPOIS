@@ -6,13 +6,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(INCLUDE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/include")
-set(INCLUDE_DIRS
-    "${INCLUDE_ROOT}"
-    "${INCLUDE_ROOT}/core"
-    "${INCLUDE_ROOT}/measurements"
-    "${INCLUDE_ROOT}/stations"
-    "${INCLUDE_ROOT}/exceptions"
-)
+file(GLOB INCLUDE_ENTRIES LIST_DIRECTORIES true "${INCLUDE_ROOT}/*")
+set(INCLUDE_DIRS "${INCLUDE_ROOT}")
+foreach(entry IN LISTS INCLUDE_ENTRIES)
+    if(IS_DIRECTORY "${entry}")
+        list(APPEND INCLUDE_DIRS "${entry}")
+    endif()
+endforeach()
 
 file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS
      "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")

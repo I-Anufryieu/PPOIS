@@ -6,34 +6,11 @@
 #include "Sensor.hpp"
 #include "SensorReading.hpp"
 #include "StationNetwork.hpp"
-#include "TimeZone.hpp"
 #include "WeatherExceptions.hpp"
 #include "WeatherStation.hpp"
+#include "test_factories.hpp"
 
-#include <chrono>
 #include <limits>
-
-namespace {
-
-Timestamp at_minutes(int minutes) {
-    return Timestamp{} + std::chrono::minutes(minutes);
-}
-
-GeoLocation make_location(const std::string& name, double latitude, double longitude) {
-    return GeoLocation(name, Coordinates(latitude, longitude, 0.0),
-                       TimeZone("UTC", 0), "BY", "Minsk");
-}
-
-Sensor make_temperature_sensor() {
-    return Sensor("temp-1", SensorType::Temperature, "C", -50.0, 60.0);
-}
-
-WeatherStation make_station(const std::string& id, const std::string& name,
-                            double latitude, double longitude) {
-    return WeatherStation(id, name, make_location(name, latitude, longitude));
-}
-
-}
 
 TEST_CASE("Sensor stores its configuration", "[stations]") {
     const Sensor sensor("temp-1", SensorType::Temperature, "C", -50.0, 60.0);

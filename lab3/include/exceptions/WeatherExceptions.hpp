@@ -42,3 +42,13 @@ class DuplicateStationException : public WeatherException {
 public:
     explicit DuplicateStationException(const std::string& message);
 };
+
+class InvalidForecastException : public WeatherException {
+public:
+    explicit InvalidForecastException(const std::string& message);
+};
+
+class ForecastUnavailableException : public WeatherException {
+public:
+    explicit ForecastUnavailableException(const std::string& message);
+};

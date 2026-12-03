@@ -113,3 +113,10 @@ inline constexpr double DEFAULT_CALIBRATION_OFFSET = 0.0;
 inline constexpr double MAX_CALIBRATION_OFFSET = 5.0;
 inline constexpr int MAX_READING_AGE_MINUTES = 60;
 inline constexpr double NEARBY_STATION_RADIUS_KM = 50.0;
+
+inline constexpr double MIN_CONFIDENCE_LEVEL = 0.0;
+inline constexpr double MAX_CONFIDENCE_LEVEL = 1.0;
+inline constexpr double DEFAULT_CONFIDENCE_LEVEL = 0.9;
+inline constexpr double DEFAULT_FORECAST_TOLERANCE_C = 2.0;
+inline constexpr int FORECAST_POINT_WINDOW_MINUTES = 90;
+inline constexpr int MAX_FORECAST_DAYS = 16;
