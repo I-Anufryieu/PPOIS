@@ -120,3 +120,12 @@ inline constexpr double DEFAULT_CONFIDENCE_LEVEL = 0.9;
 inline constexpr double DEFAULT_FORECAST_TOLERANCE_C = 2.0;
 inline constexpr int FORECAST_POINT_WINDOW_MINUTES = 90;
 inline constexpr int MAX_FORECAST_DAYS = 16;
+
+inline constexpr double FORECAST_TREND_THRESHOLD_C = 1.0;
+inline constexpr double FORECAST_ACCURACY_EXCELLENT_C = 1.0;
+inline constexpr double FORECAST_ACCURACY_GOOD_C = 3.0;
+inline constexpr double FORECAST_ACCURACY_FAIR_C = 5.0;
+inline constexpr double FORECAST_ACCURACY_SCORE_PER_DEGREE_C = 10.0;
+inline constexpr double FORECAST_SCORE_MIN = 0.0;
+inline constexpr double FORECAST_SCORE_MAX = 100.0;
+inline constexpr double FORECAST_COMPARISON_RADIUS_KM = 50.0;
