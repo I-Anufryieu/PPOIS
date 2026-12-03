@@ -22,3 +22,8 @@ class InvalidDateRangeException : public WeatherException {
 public:
     explicit InvalidDateRangeException(const std::string& message);
 };
+
+class InvalidMeasurementException : public WeatherException {
+public:
+    explicit InvalidMeasurementException(const std::string& message);
+};

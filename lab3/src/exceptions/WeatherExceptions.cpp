@@ -11,3 +11,6 @@ InvalidTimeZoneException::InvalidTimeZoneException(const std::string& message)
 
 InvalidDateRangeException::InvalidDateRangeException(const std::string& message)
     : WeatherException(message) {}
+
+InvalidMeasurementException::InvalidMeasurementException(const std::string& message)
+    : WeatherException(message) {}

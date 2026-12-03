@@ -9,6 +9,7 @@ set(INCLUDE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set(INCLUDE_DIRS
     "${INCLUDE_ROOT}"
     "${INCLUDE_ROOT}/core"
+    "${INCLUDE_ROOT}/measurements"
     "${INCLUDE_ROOT}/exceptions"
 )
 
