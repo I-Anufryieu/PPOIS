@@ -27,3 +27,18 @@ class InvalidMeasurementException : public WeatherException {
 public:
     explicit InvalidMeasurementException(const std::string& message);
 };
+
+class InvalidStationException : public WeatherException {
+public:
+    explicit InvalidStationException(const std::string& message);
+};
+
+class SensorUnavailableException : public WeatherException {
+public:
+    explicit SensorUnavailableException(const std::string& message);
+};
+
+class DuplicateStationException : public WeatherException {
+public:
+    explicit DuplicateStationException(const std::string& message);
+};

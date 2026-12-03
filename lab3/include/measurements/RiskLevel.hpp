@@ -19,4 +19,4 @@ inline std::string to_string(RiskLevel level) {
         case RiskLevel::Extreme: return "extreme";
     }
     return "unknown";
-}
+}   

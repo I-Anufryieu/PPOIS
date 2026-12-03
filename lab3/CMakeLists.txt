@@ -10,6 +10,7 @@ set(INCLUDE_DIRS
     "${INCLUDE_ROOT}"
     "${INCLUDE_ROOT}/core"
     "${INCLUDE_ROOT}/measurements"
+    "${INCLUDE_ROOT}/stations"
     "${INCLUDE_ROOT}/exceptions"
 )
 

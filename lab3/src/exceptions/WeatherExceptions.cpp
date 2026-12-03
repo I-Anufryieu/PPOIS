@@ -14,3 +14,12 @@ InvalidDateRangeException::InvalidDateRangeException(const std::string& message)
 
 InvalidMeasurementException::InvalidMeasurementException(const std::string& message)
     : WeatherException(message) {}
+
+InvalidStationException::InvalidStationException(const std::string& message)
+    : WeatherException(message) {}
+
+SensorUnavailableException::SensorUnavailableException(const std::string& message)
+    : WeatherException(message) {}
+
+DuplicateStationException::DuplicateStationException(const std::string& message)
+    : WeatherException(message) {}

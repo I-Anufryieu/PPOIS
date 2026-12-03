@@ -17,6 +17,7 @@ inline constexpr int MIN_UTC_OFFSET_MINUTES = -12 * 60;
 inline constexpr int MAX_UTC_OFFSET_MINUTES = 14 * 60;
 inline constexpr int MINUTES_PER_HOUR = 60;
 inline constexpr int HOURS_PER_DAY = 24;
+inline constexpr int SECONDS_PER_MINUTE = 60;
 inline constexpr int SECONDS_PER_HOUR = 3600;
 
 inline constexpr double ABSOLUTE_ZERO_C = -273.15;
@@ -107,3 +108,8 @@ inline constexpr int AQI_MODERATE_LIMIT = 100;
 inline constexpr int AQI_SENSITIVE_LIMIT = 150;
 inline constexpr int AQI_UNHEALTHY_LIMIT = 200;
 inline constexpr int AQI_VERY_UNHEALTHY_LIMIT = 300;
+
+inline constexpr double DEFAULT_CALIBRATION_OFFSET = 0.0;
+inline constexpr double MAX_CALIBRATION_OFFSET = 5.0;
+inline constexpr int MAX_READING_AGE_MINUTES = 60;
+inline constexpr double NEARBY_STATION_RADIUS_KM = 50.0;
