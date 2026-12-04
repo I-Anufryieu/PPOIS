@@ -78,6 +78,12 @@ enum class ComparisonOperator {
     Equal
 };
 
+enum class NotificationStatus {
+    Pending,
+    Delivered,
+    Failed
+};
+
 inline std::string to_string(PrecipitationType type) {
     switch (type) {
         case PrecipitationType::None: return "none";
@@ -180,6 +186,15 @@ inline std::string to_string(ComparisonOperator comparison) {
         case ComparisonOperator::LessThan: return "<";
         case ComparisonOperator::LessOrEqual: return "<=";
         case ComparisonOperator::Equal: return "==";
+    }
+    return "unknown";
+}
+
+inline std::string to_string(NotificationStatus status) {
+    switch (status) {
+        case NotificationStatus::Pending: return "pending";
+        case NotificationStatus::Delivered: return "delivered";
+        case NotificationStatus::Failed: return "failed";
     }
     return "unknown";
 }
