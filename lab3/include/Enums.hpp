@@ -48,6 +48,13 @@ enum class ReadingQuality {
     Bad
 };
 
+enum class ModelRunStatus {
+    Pending,
+    Running,
+    Completed,
+    Failed
+};
+
 inline std::string to_string(PrecipitationType type) {
     switch (type) {
         case PrecipitationType::None: return "none";
@@ -108,6 +115,16 @@ inline std::string to_string(ReadingQuality quality) {
         case ReadingQuality::Good: return "good";
         case ReadingQuality::Suspect: return "suspect";
         case ReadingQuality::Bad: return "bad";
+    }
+    return "unknown";
+}
+
+inline std::string to_string(ModelRunStatus status) {
+    switch (status) {
+        case ModelRunStatus::Pending: return "pending";
+        case ModelRunStatus::Running: return "running";
+        case ModelRunStatus::Completed: return "completed";
+        case ModelRunStatus::Failed: return "failed";
     }
     return "unknown";
 }

@@ -129,3 +129,7 @@ inline constexpr double FORECAST_ACCURACY_SCORE_PER_DEGREE_C = 10.0;
 inline constexpr double FORECAST_SCORE_MIN = 0.0;
 inline constexpr double FORECAST_SCORE_MAX = 100.0;
 inline constexpr double FORECAST_COMPARISON_RADIUS_KM = 50.0;
+
+inline constexpr double MIN_MODEL_RESOLUTION_KM = 0.1;
+inline constexpr double MAX_MODEL_RESOLUTION_KM = 100.0;
+inline constexpr double MAX_MODEL_EXPECTED_ERROR_C = 20.0;
