@@ -52,3 +52,8 @@ class ForecastUnavailableException : public WeatherException {
 public:
     explicit ForecastUnavailableException(const std::string& message);
 };
+
+class InvalidAlertException : public WeatherException {
+public:
+    explicit InvalidAlertException(const std::string& message);
+};

@@ -55,6 +55,21 @@ enum class ModelRunStatus {
     Failed
 };
 
+enum class AlertSeverity {
+    Info,
+    Advisory,
+    Watch,
+    Warning,
+    Emergency
+};
+
+enum class ChannelType {
+    Email,
+    Sms,
+    Push,
+    Webhook
+};
+
 inline std::string to_string(PrecipitationType type) {
     switch (type) {
         case PrecipitationType::None: return "none";
@@ -125,6 +140,27 @@ inline std::string to_string(ModelRunStatus status) {
         case ModelRunStatus::Running: return "running";
         case ModelRunStatus::Completed: return "completed";
         case ModelRunStatus::Failed: return "failed";
+    }
+    return "unknown";
+}
+
+inline std::string to_string(AlertSeverity severity) {
+    switch (severity) {
+        case AlertSeverity::Info: return "info";
+        case AlertSeverity::Advisory: return "advisory";
+        case AlertSeverity::Watch: return "watch";
+        case AlertSeverity::Warning: return "warning";
+        case AlertSeverity::Emergency: return "emergency";
+    }
+    return "unknown";
+}
+
+inline std::string to_string(ChannelType type) {
+    switch (type) {
+        case ChannelType::Email: return "email";
+        case ChannelType::Sms: return "sms";
+        case ChannelType::Push: return "push";
+        case ChannelType::Webhook: return "webhook";
     }
     return "unknown";
 }

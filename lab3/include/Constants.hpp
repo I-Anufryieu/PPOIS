@@ -133,3 +133,6 @@ inline constexpr double FORECAST_COMPARISON_RADIUS_KM = 50.0;
 inline constexpr double MIN_MODEL_RESOLUTION_KM = 0.1;
 inline constexpr double MAX_MODEL_RESOLUTION_KM = 100.0;
 inline constexpr double MAX_MODEL_EXPECTED_ERROR_C = 20.0;
+
+inline constexpr int MIN_ALERT_PRIORITY = 1;
+inline constexpr int MAX_ALERT_PRIORITY = 5;
