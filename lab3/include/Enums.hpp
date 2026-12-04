@@ -70,6 +70,14 @@ enum class ChannelType {
     Webhook
 };
 
+enum class ComparisonOperator {
+    GreaterThan,
+    GreaterOrEqual,
+    LessThan,
+    LessOrEqual,
+    Equal
+};
+
 inline std::string to_string(PrecipitationType type) {
     switch (type) {
         case PrecipitationType::None: return "none";
@@ -161,6 +169,17 @@ inline std::string to_string(ChannelType type) {
         case ChannelType::Sms: return "sms";
         case ChannelType::Push: return "push";
         case ChannelType::Webhook: return "webhook";
+    }
+    return "unknown";
+}
+
+inline std::string to_string(ComparisonOperator comparison) {
+    switch (comparison) {
+        case ComparisonOperator::GreaterThan: return ">";
+        case ComparisonOperator::GreaterOrEqual: return ">=";
+        case ComparisonOperator::LessThan: return "<";
+        case ComparisonOperator::LessOrEqual: return "<=";
+        case ComparisonOperator::Equal: return "==";
     }
     return "unknown";
 }

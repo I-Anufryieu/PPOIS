@@ -136,3 +136,4 @@ inline constexpr double MAX_MODEL_EXPECTED_ERROR_C = 20.0;
 
 inline constexpr int MIN_ALERT_PRIORITY = 1;
 inline constexpr int MAX_ALERT_PRIORITY = 5;
+inline constexpr double ALERT_EQUALITY_TOLERANCE = 1e-9;
