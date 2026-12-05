@@ -2,16 +2,23 @@
 
 #include "Constants.hpp"
 #include "DateRange.hpp"
+#include "Enums.hpp"
 #include "Forecast.hpp"
 #include "ForecastDay.hpp"
 #include "ForecastModel.hpp"
 #include "ForecastPoint.hpp"
+#include "ForecastService.hpp"
 #include "GeoLocation.hpp"
+#include "SensorReading.hpp"
 #include "SimulatedForecastProvider.hpp"
+#include "StationNetwork.hpp"
+#include "StationService.hpp"
 #include "WeatherExceptions.hpp"
 #include "WeatherQuery.hpp"
+#include "WeatherStation.hpp"
 #include "test_factories.hpp"
 
+#include <memory>
 #include <string>
 
 namespace {
@@ -148,4 +155,179 @@ TEST_CASE("Simulated provider is repeatable", "[services][provider]") {
         REQUIRE(first.days()[index].average_temperature() ==
                 Approx(second.days()[index].average_temperature()));
     }
+}
+
+TEST_CASE("Station service exposes its network", "[services][station]") {
+    const StationService service;
+
+    REQUIRE(service.station_count() == 0);
+    REQUIRE(service.network().name() == "stations");
+    REQUIRE(service.summary() == "stations: 0 stations, 0 active");
+}
+
+TEST_CASE("Station service registers and removes stations",
+          "[services][station]") {
+    StationService service(StationNetwork("test"));
+    const WeatherStation station =
+        make_station("st-1", "Minsk Main", 53.9, 27.5667);
+
+    REQUIRE(service.station_count() == 0);
+    REQUIRE(service.active_count() == 0);
+
+    service.register_station(station);
+
+    REQUIRE(service.station_count() == 1);
+    REQUIRE(service.active_count() == 1);
+    REQUIRE(service.find("st-1") != nullptr);
+    REQUIRE(service.find("st-1")->name() == "Minsk Main");
+    REQUIRE(service.summary() == "test: 1 stations, 1 active");
+    REQUIRE_THROWS_AS(service.register_station(station),
+                      DuplicateStationException);
+
+    REQUIRE(service.remove_station("st-1"));
+    REQUIRE_FALSE(service.remove_station("st-1"));
+    REQUIRE(service.find("st-1") == nullptr);
+}
+
+TEST_CASE("Station service finds nearest and nearby stations",
+          "[services][station]") {
+    StationService service(StationNetwork("test"));
+    service.register_station(
+        make_station("st-1", "Minsk Main", 53.9, 27.5667));
+    service.register_station(
+        make_station("st-2", "Minsk North", 53.95, 27.6));
+
+    const Coordinates point = minsk().coordinates();
+    const auto nearest = service.nearest(point);
+    REQUIRE(nearest != nullptr);
+    REQUIRE(nearest->id() == "st-1");
+    REQUIRE(service.within(point, 10.0).size() == 2);
+    REQUIRE(service.within(point, 1.0).size() == 1);
+}
+
+TEST_CASE("Station service ignores inactive stations",
+          "[services][station]") {
+    WeatherStation inactive =
+        make_station("st-2", "Minsk North", 53.95, 27.6);
+    inactive.set_status(StationStatus::Maintenance);
+
+    StationService service(StationNetwork("test"));
+    service.register_station(
+        make_station("st-1", "Minsk Main", 53.9, 27.5667));
+    service.register_station(inactive);
+
+    const Coordinates point = minsk().coordinates();
+    REQUIRE(service.station_count() == 2);
+    REQUIRE(service.active_count() == 1);
+    REQUIRE(service.within(point, 10.0).size() == 1);
+    REQUIRE(service.latest_readings(SensorType::Temperature).empty());
+}
+
+TEST_CASE("Station service aggregates readings", "[services][station]") {
+    WeatherStation station =
+        make_station("st-1", "Minsk Main", 53.9, 27.5667);
+    station.add_sensor(make_temperature_sensor());
+    station.record("temp-1", 10.0, at_minutes(0));
+    station.record("temp-1", 20.0, at_minutes(30));
+
+    StationService service(StationNetwork("test"));
+    service.register_station(station);
+
+    REQUIRE(service.latest_reading("st-1", SensorType::Temperature).value() ==
+            Approx(20.0));
+    REQUIRE(service.average_reading("st-1", SensorType::Temperature) ==
+            Approx(15.0));
+
+    const auto latest = service.latest_readings(SensorType::Temperature);
+    REQUIRE(latest.size() == 1);
+    REQUIRE(latest[0].value() == Approx(20.0));
+    REQUIRE(service.network_average(SensorType::Temperature) == Approx(20.0));
+}
+
+TEST_CASE("Station service rejects missing stations and data",
+          "[services][station]") {
+    StationService service(StationNetwork("test"));
+
+    REQUIRE_THROWS_AS(
+        service.latest_reading("missing", SensorType::Temperature),
+        InvalidStationException);
+    REQUIRE_THROWS_AS(
+        service.average_reading("missing", SensorType::Temperature),
+        InvalidStationException);
+    REQUIRE_THROWS_AS(service.network_average(SensorType::Temperature),
+                      SensorUnavailableException);
+
+    service.register_station(
+        make_station("st-2", "Empty Station", 53.9, 27.5667));
+
+    REQUIRE_THROWS_AS(
+        service.latest_reading("st-2", SensorType::Temperature),
+        SensorUnavailableException);
+    REQUIRE(service.latest_readings(SensorType::Temperature).empty());
+    REQUIRE_THROWS_AS(service.network_average(SensorType::Temperature),
+                      SensorUnavailableException);
+}
+
+TEST_CASE("Forecast service uses the simulated provider by default",
+          "[services][forecast]") {
+    const ForecastService service;
+    const WeatherQuery query(minsk(), days(2));
+
+    REQUIRE(service.provider_name() == "simulated 1.0");
+    REQUIRE(service.provider() != nullptr);
+    REQUIRE(service.provider()->name() == "simulated 1.0");
+    REQUIRE(service.supports(query));
+
+    const Forecast forecast = service.forecast_for(query);
+    REQUIRE(forecast.location().name() == "Minsk");
+    REQUIRE(forecast.model_name() == "simulated 1.0");
+    REQUIRE(forecast.day_count() == 2);
+}
+
+TEST_CASE("Forecast service accepts a custom provider",
+          "[services][forecast]") {
+    const auto provider = std::make_shared<SimulatedForecastProvider>(
+        ForecastModel("small", "0.1", 5.0, 3, 1.0));
+    const ForecastService service(provider);
+    const WeatherQuery query(minsk(), days(7));
+
+    REQUIRE(service.provider_name() == "small 0.1");
+    REQUIRE_FALSE(service.supports(query));
+    REQUIRE_THROWS_AS(service.forecast_for(query), InvalidForecastException);
+}
+
+TEST_CASE("Forecast service rejects a missing provider",
+          "[services][forecast]") {
+    REQUIRE_THROWS_AS(
+        ForecastService(std::shared_ptr<const ForecastProvider>()),
+        InvalidForecastException);
+}
+
+TEST_CASE("Forecast service builds daily and weekly reports",
+          "[services][forecast]") {
+    const ForecastService service;
+    const WeatherQuery query(minsk(), days(3));
+
+    const DailyReport daily =
+        service.daily_report(query, at_minutes(180), "Daily");
+    REQUIRE(daily.title() == "Daily");
+    REQUIRE(daily.day().point_count() == SIMULATED_POINTS_PER_DAY);
+
+    const WeeklyReport weekly = service.weekly_report(query, days(3), "Week");
+    REQUIRE(weekly.title() == "Week");
+    REQUIRE(weekly.day_count() == 3);
+    REQUIRE(weekly.point_count() ==
+            3 * static_cast<std::size_t>(SIMULATED_POINTS_PER_DAY));
+}
+
+TEST_CASE("Forecast service rejects reports outside the forecast",
+          "[services][forecast]") {
+    const ForecastService service;
+    const WeatherQuery query(minsk(), days(1));
+    const DateRange outside(
+        at_minutes(5 * HOURS_PER_DAY * MINUTES_PER_HOUR),
+        at_minutes(6 * HOURS_PER_DAY * MINUTES_PER_HOUR));
+
+    REQUIRE_THROWS_AS(service.weekly_report(query, outside, "Week"),
+                      InvalidReportException);
 }
