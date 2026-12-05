@@ -57,3 +57,8 @@ class InvalidAlertException : public WeatherException {
 public:
     explicit InvalidAlertException(const std::string& message);
 };
+
+class InvalidReportException : public WeatherException {
+public:
+    explicit InvalidReportException(const std::string& message);
+};

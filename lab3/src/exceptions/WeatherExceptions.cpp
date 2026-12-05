@@ -32,3 +32,6 @@ ForecastUnavailableException::ForecastUnavailableException(const std::string& me
 
 InvalidAlertException::InvalidAlertException(const std::string& message)
     : WeatherException(message) {}
+
+InvalidReportException::InvalidReportException(const std::string& message)
+    : WeatherException(message) {}

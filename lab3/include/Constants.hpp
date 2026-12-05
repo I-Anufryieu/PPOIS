@@ -139,3 +139,7 @@ inline constexpr int MAX_ALERT_PRIORITY = 5;
 inline constexpr double ALERT_EQUALITY_TOLERANCE = 1e-9;
 inline constexpr int DEFAULT_ALERT_DURATION_MINUTES = 180;
 inline constexpr int MIN_ALERT_DURATION_MINUTES = 1;
+
+inline constexpr int DAYS_PER_WEEK = 7;
+inline constexpr double CLIMATE_NORMAL_DEVIATION_C = 1.0;
+inline constexpr double MAX_CLIMATE_PRECIPITATION_MM = 10000.0;
