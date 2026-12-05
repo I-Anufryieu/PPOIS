@@ -134,6 +134,17 @@ inline constexpr double MIN_MODEL_RESOLUTION_KM = 0.1;
 inline constexpr double MAX_MODEL_RESOLUTION_KM = 100.0;
 inline constexpr double MAX_MODEL_EXPECTED_ERROR_C = 20.0;
 
+inline constexpr double SIMULATED_BASE_TEMPERATURE_C = 8.0;
+inline constexpr double SIMULATED_SEASONAL_AMPLITUDE_C = 10.0;
+inline constexpr double SIMULATED_SEASONAL_STEP = 0.35;
+inline constexpr double SIMULATED_DAILY_AMPLITUDE_C = 5.0;
+inline constexpr double SIMULATED_PRECIPITATION_MM = 4.0;
+inline constexpr double SIMULATED_WIND_BASE_MPS = 3.0;
+inline constexpr double SIMULATED_WIND_DIRECTION_STEP_DEGREES = 45.0;
+inline constexpr int SIMULATED_POINTS_PER_DAY = 4;
+inline constexpr int SIMULATED_POINT_INTERVAL_HOURS = 6;
+inline constexpr int SIMULATED_WET_DAY_PERIOD = 3;
+
 inline constexpr int MIN_ALERT_PRIORITY = 1;
 inline constexpr int MAX_ALERT_PRIORITY = 5;
 inline constexpr double ALERT_EQUALITY_TOLERANCE = 1e-9;
