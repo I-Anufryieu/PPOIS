@@ -22,6 +22,7 @@
 #include "SubscriptionService.hpp"
 #include "User.hpp"
 #include "WeatherExceptions.hpp"
+#include "WeatherFacade.hpp"
 #include "WeatherQuery.hpp"
 #include "WeatherStation.hpp"
 #include "test_factories.hpp"
@@ -502,4 +503,72 @@ TEST_CASE("Subscription service broadcasts alerts", "[services][subscription]") 
     REQUIRE(service.broadcast(std::vector<Alert>{warning, emergency},
                               at_minutes(0)) == 4);
     REQUIRE(service.notifications().size() == 6);
+}
+
+TEST_CASE("Weather facade exposes its services", "[services][facade]") {
+    WeatherFacade facade;
+
+    REQUIRE(facade.stations().station_count() == 0);
+    REQUIRE(facade.forecasts().provider_name() == "simulated 1.0");
+    REQUIRE(facade.alerts().rule_count() == 0);
+    REQUIRE(facade.subscriptions().subscriber_count() == 0);
+}
+
+TEST_CASE("Weather facade builds forecasts and reports", "[services][facade]") {
+    const WeatherFacade facade;
+
+    const WeatherQuery query = facade.query(minsk(), days(3), "Grodno");
+    REQUIRE(query.region() == "Grodno");
+    REQUIRE(query.day_count() == 3);
+    REQUIRE(facade.stations().station_count() == 0);
+    REQUIRE(facade.alerts().rule_count() == 0);
+    REQUIRE(facade.subscriptions().subscriber_count() == 0);
+
+    const Forecast forecast = facade.forecast_for(minsk(), days(3));
+    REQUIRE(forecast.location().name() == "Minsk");
+    REQUIRE(forecast.day_count() == 3);
+
+    const DailyReport daily =
+        facade.daily_report(minsk(), at_minutes(0), "Daily");
+    REQUIRE(daily.title() == "Daily");
+    REQUIRE(daily.period().start() == at_minutes(0));
+    REQUIRE(daily.day().point_count() == SIMULATED_POINTS_PER_DAY);
+
+    const WeeklyReport weekly =
+        facade.weekly_report(minsk(), days(3), "Week");
+    REQUIRE(weekly.day_count() == 3);
+    REQUIRE(weekly.point_count() ==
+            3 * static_cast<std::size_t>(SIMULATED_POINTS_PER_DAY));
+}
+
+TEST_CASE("Weather facade evaluates and publishes readings",
+          "[services][facade]") {
+    WeatherFacade facade;
+    facade.alerts().add_rule(heat_rule());
+    facade.subscriptions().add_subscriber(
+        make_subscriber("u-1", "Minsk", AlertSeverity::Advisory));
+
+    const SensorReading reading("temp-1", SensorType::Temperature, 35.0, "C",
+                                at_minutes(0));
+
+    REQUIRE(facade.evaluate(reading, "Minsk", at_minutes(0)).size() == 1);
+    REQUIRE(facade.alerts().history_size() == 1);
+
+    REQUIRE(facade.publish(reading, "Minsk", at_minutes(0)) == 1);
+    REQUIRE(facade.alerts().history_size() == 2);
+    REQUIRE(facade.subscriptions().delivered_count() == 1);
+
+    const SensorReading cool("temp-1", SensorType::Temperature, 20.0, "C",
+                             at_minutes(0));
+    REQUIRE(facade.publish(cool, "Minsk", at_minutes(0)) == 0);
+    REQUIRE(facade.alerts().history_size() == 2);
+    REQUIRE(facade.subscriptions().delivered_count() == 1);
+}
+
+TEST_CASE("Weather facade accepts a custom provider", "[services][facade]") {
+    const auto provider = std::make_shared<SimulatedForecastProvider>(
+        ForecastModel("small", "0.1", 5.0, 3, 1.0));
+    const WeatherFacade facade(provider);
+
+    REQUIRE(facade.forecasts().provider_name() == "small 0.1");
 }
