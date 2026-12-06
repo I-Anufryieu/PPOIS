@@ -1,5 +1,10 @@
 #include "catch.hpp"
 
+#include "Alert.hpp"
+#include "AlertChannel.hpp"
+#include "AlertLevel.hpp"
+#include "AlertRule.hpp"
+#include "AlertService.hpp"
 #include "Constants.hpp"
 #include "DateRange.hpp"
 #include "Enums.hpp"
@@ -13,6 +18,9 @@
 #include "SimulatedForecastProvider.hpp"
 #include "StationNetwork.hpp"
 #include "StationService.hpp"
+#include "Subscriber.hpp"
+#include "SubscriptionService.hpp"
+#include "User.hpp"
 #include "WeatherExceptions.hpp"
 #include "WeatherQuery.hpp"
 #include "WeatherStation.hpp"
@@ -20,6 +28,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -31,6 +40,32 @@ DateRange days(int count) {
     return DateRange(
         at_minutes(0),
         at_minutes(count * HOURS_PER_DAY * MINUTES_PER_HOUR));
+}
+
+User make_user(const std::string& id) {
+    return User(id, "User " + id, id + "@example.com");
+}
+
+Subscriber make_subscriber(const std::string& id, const std::string& region,
+                           AlertSeverity severity) {
+    Subscriber subscriber(make_user(id), region,
+                          AlertLevel(severity, "level"));
+    subscriber.add_channel(
+        AlertChannel(ChannelType::Email, id + "@example.com"));
+    return subscriber;
+}
+
+Alert make_alert(const std::string& id, AlertSeverity severity,
+                 const std::string& region) {
+    return Alert(id, AlertLevel(severity, "level"), region, "Title",
+                 "Message", at_minutes(0), at_minutes(60));
+}
+
+AlertRule heat_rule(const std::string& region = "Minsk") {
+    return AlertRule("heat", "Heat alert",
+                     AlertLevel(AlertSeverity::Warning, "Warning"),
+                     SensorType::Temperature,
+                     ComparisonOperator::GreaterThan, 30.0, region);
 }
 
 }
@@ -330,4 +365,141 @@ TEST_CASE("Forecast service rejects reports outside the forecast",
 
     REQUIRE_THROWS_AS(service.weekly_report(query, outside, "Week"),
                       InvalidReportException);
+}
+
+TEST_CASE("Alert service manages rules", "[services][alert]") {
+    AlertService service;
+    const AlertRule rule = heat_rule();
+
+    REQUIRE(service.rule_count() == 0);
+    REQUIRE(service.add_rule(rule));
+    REQUIRE_FALSE(service.add_rule(rule));
+    REQUIRE(service.rule_count() == 1);
+    REQUIRE(service.find_rule("heat") != nullptr);
+    REQUIRE(service.find_rule("heat")->threshold() == Approx(30.0));
+    REQUIRE(service.engine().rule_count() == 1);
+
+    REQUIRE(service.remove_rule("heat"));
+    REQUIRE_FALSE(service.remove_rule("heat"));
+    REQUIRE(service.find_rule("heat") == nullptr);
+}
+
+TEST_CASE("Alert service evaluates readings into history", "[services][alert]") {
+    AlertService service;
+    service.add_rule(heat_rule());
+    const SensorReading reading("temp-1", SensorType::Temperature, 35.0, "C",
+                                at_minutes(0));
+
+    const std::vector<Alert> alerts =
+        service.evaluate(reading, "Minsk", at_minutes(0));
+
+    REQUIRE(alerts.size() == 1);
+    REQUIRE(alerts[0].id() == "heat-1");
+    REQUIRE(alerts[0].level().severity() == AlertSeverity::Warning);
+    REQUIRE(alerts[0].region() == "Minsk");
+    REQUIRE(alerts[0].source_rule_id() == "heat");
+    REQUIRE(alerts[0].message().find("35.0") != std::string::npos);
+    REQUIRE(service.history_size() == 1);
+    REQUIRE(service.history().size() == 1);
+    REQUIRE(service.history().alerts()[0].id() == "heat-1");
+    REQUIRE(service.active_alerts(at_minutes(10)).size() == 1);
+    REQUIRE(service.active_alerts(at_minutes(200)).empty());
+    REQUIRE(service.purge_expired(at_minutes(200)) == 1);
+    REQUIRE(service.history_size() == 0);
+}
+
+TEST_CASE("Alert service ignores non-matching rules", "[services][alert]") {
+    const SensorReading hot("temp-1", SensorType::Temperature, 35.0, "C",
+                            at_minutes(0));
+    const SensorReading cool("temp-1", SensorType::Temperature, 20.0, "C",
+                             at_minutes(0));
+
+    AlertRule disabled = heat_rule();
+    disabled.disable();
+    AlertService disabled_service;
+    disabled_service.add_rule(disabled);
+    REQUIRE(disabled_service.evaluate(hot, "Minsk", at_minutes(0)).empty());
+
+    AlertService regional_service;
+    regional_service.add_rule(heat_rule("Grodno"));
+    REQUIRE(regional_service.evaluate(hot, "Minsk", at_minutes(0)).empty());
+    REQUIRE(regional_service.evaluate(hot, "Grodno", at_minutes(0)).size() ==
+            1);
+
+    AlertService service;
+    service.add_rule(heat_rule());
+    REQUIRE(service.evaluate(cool, "Minsk", at_minutes(0)).empty());
+}
+
+TEST_CASE("Alert service rejects invalid alert duration", "[services][alert]") {
+    AlertService service;
+    service.add_rule(heat_rule());
+    const SensorReading reading("temp-1", SensorType::Temperature, 35.0, "C",
+                                at_minutes(0));
+
+    REQUIRE_THROWS_AS(service.evaluate(reading, "Minsk", at_minutes(0), 0),
+                      InvalidAlertException);
+}
+
+TEST_CASE("Subscription service manages subscribers", "[services][subscription]") {
+    SubscriptionService service;
+    const Subscriber subscriber =
+        make_subscriber("u-1", "Minsk", AlertSeverity::Advisory);
+
+    REQUIRE(service.subscriber_count() == 0);
+    REQUIRE(service.add_subscriber(subscriber));
+    REQUIRE_FALSE(service.add_subscriber(subscriber));
+    REQUIRE(service.subscriber_count() == 1);
+    REQUIRE(service.find("u-1") != nullptr);
+    REQUIRE(service.find("u-1")->region() == "Minsk");
+
+    REQUIRE(service.remove_subscriber("u-1"));
+    REQUIRE_FALSE(service.remove_subscriber("u-1"));
+    REQUIRE(service.find("u-1") == nullptr);
+}
+
+TEST_CASE("Subscription service matches subscribers to alerts",
+          "[services][subscription]") {
+    SubscriptionService service;
+    service.add_subscriber(
+        make_subscriber("minsk", "Minsk", AlertSeverity::Advisory));
+    service.add_subscriber(
+        make_subscriber("grodno", "Grodno", AlertSeverity::Advisory));
+    service.add_subscriber(
+        make_subscriber("strict", "Minsk", AlertSeverity::Emergency));
+    service.add_subscriber(
+        make_subscriber("global", "", AlertSeverity::Info));
+
+    Subscriber silent(make_user("silent"), "Minsk",
+                      AlertLevel(AlertSeverity::Info, "level"));
+    service.add_subscriber(silent);
+
+    const Alert alert = make_alert("a-1", AlertSeverity::Warning, "Minsk");
+    const std::vector<const Subscriber*> matched = service.matching(alert);
+
+    REQUIRE(matched.size() == 2);
+    REQUIRE(matched[0]->user().id() == "minsk");
+    REQUIRE(matched[1]->user().id() == "global");
+}
+
+TEST_CASE("Subscription service broadcasts alerts", "[services][subscription]") {
+    SubscriptionService service;
+    service.add_subscriber(
+        make_subscriber("minsk", "Minsk", AlertSeverity::Advisory));
+    service.add_subscriber(
+        make_subscriber("global", "", AlertSeverity::Info));
+    service.add_subscriber(
+        make_subscriber("grodno", "Grodno", AlertSeverity::Advisory));
+
+    const Alert warning = make_alert("a-1", AlertSeverity::Warning, "Minsk");
+    REQUIRE(service.broadcast(warning, at_minutes(0)) == 2);
+    REQUIRE(service.delivered_count() == 2);
+    REQUIRE(service.failed_count() == 0);
+    REQUIRE(service.notifications().size() == 2);
+
+    const Alert emergency =
+        make_alert("a-2", AlertSeverity::Emergency, "Minsk");
+    REQUIRE(service.broadcast(std::vector<Alert>{warning, emergency},
+                              at_minutes(0)) == 4);
+    REQUIRE(service.notifications().size() == 6);
 }
