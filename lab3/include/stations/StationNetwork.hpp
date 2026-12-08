@@ -15,6 +15,7 @@ public:
     void add_station(const WeatherStation& station);
     bool remove_station(const std::string& station_id);
     bool contains(const std::string& station_id) const;
+    WeatherStation* find(const std::string& station_id);
     const WeatherStation* find(const std::string& station_id) const;
     const WeatherStation* nearest_station(const Coordinates& point) const;
     std::vector<const WeatherStation*> stations_within(

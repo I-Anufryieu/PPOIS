@@ -17,6 +17,25 @@ bool StationService::remove_station(const std::string& station_id) {
     return network_.remove_station(station_id);
 }
 
+bool StationService::add_sensor(const std::string& station_id,
+                                const Sensor& sensor) {
+    WeatherStation* station = network_.find(station_id);
+    if (station == nullptr) {
+        throw InvalidStationException("Станция не найдена: " + station_id);
+    }
+    return station->add_sensor(sensor);
+}
+
+SensorReading StationService::record(const std::string& station_id,
+                                     const std::string& sensor_id,
+                                     double raw_value, Timestamp taken_at) {
+    WeatherStation* station = network_.find(station_id);
+    if (station == nullptr) {
+        throw InvalidStationException("Станция не найдена: " + station_id);
+    }
+    return station->record(sensor_id, raw_value, taken_at);
+}
+
 const WeatherStation* StationService::find(const std::string& station_id) const {
     return network_.find(station_id);
 }

@@ -43,6 +43,15 @@ const WeatherStation* StationNetwork::find(const std::string& station_id) const 
     return nullptr;
 }
 
+WeatherStation* StationNetwork::find(const std::string& station_id) {
+    for (auto& station : stations_) {
+        if (station.id() == station_id) {
+            return &station;
+        }
+    }
+    return nullptr;
+}
+
 const WeatherStation* StationNetwork::nearest_station(const Coordinates& point) const {
     const WeatherStation* nearest = nullptr;
     double best_distance = std::numeric_limits<double>::max();

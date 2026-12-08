@@ -32,6 +32,10 @@ std::size_t SubscriptionService::subscriber_count() const {
     return subscribers_.size();
 }
 
+const std::vector<Subscriber>& SubscriptionService::subscribers() const {
+    return subscribers_;
+}
+
 std::vector<const Subscriber*> SubscriptionService::matching(
     const Alert& alert) const {
     std::vector<const Subscriber*> result;
@@ -63,6 +67,10 @@ std::size_t SubscriptionService::broadcast(const std::vector<Alert>& alerts,
 
 const NotificationService& SubscriptionService::notifications() const {
     return notifications_;
+}
+
+void SubscriptionService::clear_notifications() {
+    notifications_.clear();
 }
 
 std::size_t SubscriptionService::delivered_count() const {

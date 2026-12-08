@@ -451,6 +451,7 @@ TEST_CASE("Subscription service manages subscribers", "[services][subscription]"
     REQUIRE(service.add_subscriber(subscriber));
     REQUIRE_FALSE(service.add_subscriber(subscriber));
     REQUIRE(service.subscriber_count() == 1);
+    REQUIRE(service.subscribers().size() == 1);
     REQUIRE(service.find("u-1") != nullptr);
     REQUIRE(service.find("u-1")->region() == "Minsk");
 
@@ -503,6 +504,10 @@ TEST_CASE("Subscription service broadcasts alerts", "[services][subscription]") 
     REQUIRE(service.broadcast(std::vector<Alert>{warning, emergency},
                               at_minutes(0)) == 4);
     REQUIRE(service.notifications().size() == 6);
+
+    service.clear_notifications();
+    REQUIRE(service.notifications().empty());
+    REQUIRE(service.delivered_count() == 0);
 }
 
 TEST_CASE("Weather facade exposes its services", "[services][facade]") {
@@ -571,4 +576,35 @@ TEST_CASE("Weather facade accepts a custom provider", "[services][facade]") {
     const WeatherFacade facade(provider);
 
     REQUIRE(facade.forecasts().provider_name() == "small 0.1");
+}
+
+TEST_CASE("Station service configures sensors and records readings",
+          "[services][station]") {
+    StationService service;
+    service.register_station(
+        make_station("st-1", "Minsk Main", 53.9, 27.5667));
+
+    REQUIRE(service.add_sensor("st-1", make_temperature_sensor()));
+    REQUIRE_FALSE(service.add_sensor("st-1", make_temperature_sensor()));
+
+    const SensorReading reading =
+        service.record("st-1", "temp-1", 12.5, at_minutes(0));
+    REQUIRE(reading.value() == Approx(12.5));
+    REQUIRE(reading.type() == SensorType::Temperature);
+    REQUIRE(service.latest_reading("st-1", SensorType::Temperature).value() ==
+            Approx(12.5));
+
+    REQUIRE_THROWS_AS(service.add_sensor("missing", make_temperature_sensor()),
+                      InvalidStationException);
+    REQUIRE_THROWS_AS(
+        service.record("missing", "temp-1", 1.0, at_minutes(0)),
+        InvalidStationException);
+
+    WeatherStation inactive =
+        make_station("st-2", "Minsk North", 53.95, 27.6);
+    inactive.set_status(StationStatus::Maintenance);
+    service.register_station(inactive);
+    service.add_sensor("st-2", make_temperature_sensor());
+    REQUIRE_THROWS_AS(service.record("st-2", "temp-1", 1.0, at_minutes(0)),
+                      SensorUnavailableException);
 }

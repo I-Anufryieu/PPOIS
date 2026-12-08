@@ -3,6 +3,7 @@
 #include "Constants.hpp"
 #include "Coordinates.hpp"
 #include "Enums.hpp"
+#include "Sensor.hpp"
 #include "SensorReading.hpp"
 #include "StationNetwork.hpp"
 #include "WeatherStation.hpp"
@@ -18,6 +19,10 @@ public:
 
     void register_station(const WeatherStation& station);
     bool remove_station(const std::string& station_id);
+    bool add_sensor(const std::string& station_id, const Sensor& sensor);
+    SensorReading record(const std::string& station_id,
+                         const std::string& sensor_id, double raw_value,
+                         Timestamp taken_at);
 
     const WeatherStation* find(const std::string& station_id) const;
     const WeatherStation* nearest(const Coordinates& point) const;

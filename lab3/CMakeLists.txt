@@ -31,5 +31,16 @@ target_include_directories(UnitTests PRIVATE
 target_compile_options(UnitTests PRIVATE --coverage -O0 -g -Wall -Wextra -Wpedantic)
 target_link_options(UnitTests PRIVATE --coverage)
 
+file(GLOB APP_SOURCES CONFIGURE_DEPENDS
+     "${CMAKE_CURRENT_SOURCE_DIR}/app/*.cpp")
+if(APP_SOURCES)
+    add_executable(weather_cli
+        ${APP_SOURCES}
+        ${CORE_SOURCES}
+    )
+    target_include_directories(weather_cli PRIVATE ${INCLUDE_DIRS})
+    target_compile_options(weather_cli PRIVATE -O0 -g -Wall -Wextra -Wpedantic)
+endif()
+
 enable_testing()
 add_test(NAME weather_tests COMMAND UnitTests)
