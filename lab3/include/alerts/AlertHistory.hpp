@@ -24,7 +24,10 @@ public:
     std::size_t size() const;
     bool empty() const;
     const std::vector<Alert>& alerts() const;
+    void set_max_entries(std::size_t limit);
+    std::size_t max_entries() const;
 
 private:
     std::vector<Alert> alerts_;
+    std::size_t max_entries_ = 0;
 };

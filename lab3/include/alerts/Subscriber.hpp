@@ -10,7 +10,9 @@
 
 class Subscriber {
 public:
-    Subscriber(User user, std::string region, AlertLevel minimum_level);
+    Subscriber(User user, std::string region, AlertLevel minimum_level,
+               std::string language = "ru",
+               std::size_t max_notifications_per_day = 0);
 
     bool add_channel(const AlertChannel& channel);
     bool remove_channel(ChannelType type);
@@ -28,10 +30,14 @@ public:
     const std::string& region() const;
     const AlertLevel& minimum_level() const;
     const std::vector<AlertChannel>& channels() const;
+    const std::string& language() const;
+    std::size_t max_notifications_per_day() const;
 
 private:
     User user_;
     std::string region_;
     AlertLevel minimum_level_;
     std::vector<AlertChannel> channels_;
+    std::string language_;
+    std::size_t max_notifications_per_day_;
 };

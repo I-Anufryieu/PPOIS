@@ -11,7 +11,7 @@
 
 ForecastPoint::ForecastPoint(Timestamp valid_at, Temperature temperature, Wind wind,
                              Precipitation precipitation,
-                             ConfidenceInterval temperature_interval)
+                             const ConfidenceInterval& temperature_interval)
     : valid_at_(valid_at), temperature_(temperature), wind_(wind),
       precipitation_(precipitation), temperature_interval_(temperature_interval) {
     if (!temperature_interval_.contains(temperature_.celsius())) {

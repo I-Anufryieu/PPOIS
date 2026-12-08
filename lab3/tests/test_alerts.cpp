@@ -7,6 +7,7 @@
 #include "Subscriber.hpp"
 #include "User.hpp"
 #include "WeatherExceptions.hpp"
+#include "test_factories.hpp"
 
 namespace {
 
@@ -73,9 +74,34 @@ TEST_CASE("Alert channel stores its destination and state", "[alerts]") {
     REQUIRE(email.is_enabled());
 }
 
+TEST_CASE("Alert channel stores its delivery policy", "[alerts]") {
+    AlertChannel sms(ChannelType::Sms, "+375291234567", true, 3, 5);
+
+    REQUIRE(sms.priority() == 3);
+    REQUIRE(sms.retry_limit() == 5);
+    REQUIRE(sms.describe() ==
+            "sms: +375291234567 (enabled), priority 3, retries 5");
+
+    const AlertChannel email(ChannelType::Email, "alice@example.com");
+    REQUIRE(email.priority() == 1);
+    REQUIRE(email.retry_limit() == 3);
+}
+
 TEST_CASE("Alert channel rejects an empty destination", "[alerts]") {
     REQUIRE_THROWS_AS(AlertChannel(ChannelType::Sms, ""),
                       InvalidAlertException);
+}
+
+TEST_CASE("Alert channel rejects an invalid delivery policy", "[alerts]") {
+    REQUIRE_THROWS_AS(
+        AlertChannel(ChannelType::Sms, "+375", true, 0, 3),
+        InvalidAlertException);
+    REQUIRE_THROWS_AS(
+        AlertChannel(ChannelType::Sms, "+375", true, 6, 3),
+        InvalidAlertException);
+    REQUIRE_THROWS_AS(
+        AlertChannel(ChannelType::Sms, "+375", true, 1, -1),
+        InvalidAlertException);
 }
 
 TEST_CASE("User stores identity and validates email", "[alerts]") {
@@ -85,6 +111,17 @@ TEST_CASE("User stores identity and validates email", "[alerts]") {
     REQUIRE(user.name() == "Alice");
     REQUIRE(user.email() == "alice@example.com");
     REQUIRE(user.describe() == "Alice <alice@example.com> (u1)");
+}
+
+TEST_CASE("User stores contact details", "[alerts]") {
+    const User user("u1", "Alice", "alice@example.com", "+375291234567",
+                    at_minutes(30), false);
+
+    REQUIRE(user.phone() == "+375291234567");
+    REQUIRE(user.created_at() == at_minutes(30));
+    REQUIRE_FALSE(user.is_active());
+    REQUIRE(user.describe() ==
+            "Alice <alice@example.com> (u1), phone +375291234567 (inactive)");
 }
 
 TEST_CASE("User rejects invalid identity", "[alerts]") {
@@ -116,6 +153,13 @@ TEST_CASE("Subscriber applies its minimum alert level", "[alerts]") {
     REQUIRE_FALSE(
         subscriber.wants(AlertLevel(AlertSeverity::Watch, "Watch")));
     REQUIRE(subscriber.describe() == "Alice [u1]: warning+, 0 channels");
+}
+
+TEST_CASE("Subscriber stores delivery preferences", "[alerts]") {
+    const Subscriber subscriber(make_user(), "Minsk", make_warning(), "en", 5);
+
+    REQUIRE(subscriber.language() == "en");
+    REQUIRE(subscriber.max_notifications_per_day() == 5);
 }
 
 TEST_CASE("Subscriber manages its channels", "[alerts]") {

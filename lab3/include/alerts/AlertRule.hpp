@@ -10,7 +10,8 @@ class AlertRule {
 public:
     AlertRule(std::string id, std::string name, AlertLevel level,
               SensorType metric, ComparisonOperator comparison, double threshold,
-              std::string region = "");
+              std::string region = "",
+              int duration_minutes = DEFAULT_ALERT_DURATION_MINUTES);
 
     bool applies_to_region(const std::string& region) const;
     bool triggers(const SensorReading& reading) const;
@@ -27,6 +28,7 @@ public:
     SensorType metric() const;
     ComparisonOperator comparison() const;
     double threshold() const;
+    int duration_minutes() const;
 
 private:
     std::string id_;
@@ -37,4 +39,5 @@ private:
     ComparisonOperator comparison_;
     double threshold_;
     bool enabled_;
+    int duration_minutes_;
 };

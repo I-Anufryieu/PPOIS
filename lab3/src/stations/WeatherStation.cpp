@@ -4,9 +4,12 @@
 
 #include <utility>
 
-WeatherStation::WeatherStation(std::string id, std::string name, GeoLocation location)
+WeatherStation::WeatherStation(std::string id, std::string name,
+                               GeoLocation location, Timestamp installed_at,
+                               std::string description)
     : id_(std::move(id)), name_(std::move(name)), location_(std::move(location)),
-      status_(StationStatus::Active) {
+      status_(StationStatus::Active), installed_at_(installed_at),
+      description_(std::move(description)) {
     if (id_.empty()) {
         throw InvalidStationException("Идентификатор станции не может быть пустым");
     }
@@ -86,7 +89,12 @@ double WeatherStation::average_reading(SensorType type) const {
 }
 
 std::string WeatherStation::describe() const {
-    return name_ + " [" + id_ + "], " + location_.name() + ", " + to_string(status_);
+    std::string text = name_ + " [" + id_ + "], " + location_.name() + ", " +
+                       to_string(status_);
+    if (!description_.empty()) {
+        text += " (" + description_ + ")";
+    }
+    return text;
 }
 
 const std::string& WeatherStation::id() const {
@@ -119,4 +127,12 @@ std::size_t WeatherStation::sensor_count() const {
 
 std::size_t WeatherStation::reading_count() const {
     return readings_.size();
+}
+
+Timestamp WeatherStation::installed_at() const {
+    return installed_at_;
+}
+
+const std::string& WeatherStation::description() const {
+    return description_;
 }

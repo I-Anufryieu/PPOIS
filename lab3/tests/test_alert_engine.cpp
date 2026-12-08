@@ -105,6 +105,21 @@ TEST_CASE("Alert engine creates alerts from matching rules",
     REQUIRE(engine.history().find("wind-1") != nullptr);
 }
 
+TEST_CASE("Alert engine uses the rule duration by default",
+          "[alerts][engine]") {
+    AlertEngine engine;
+    engine.add_rule(AlertRule("wind", "Wind gusts", make_warning(),
+                              SensorType::Wind, ComparisonOperator::GreaterThan,
+                              20.0, "Minsk", 45));
+
+    const std::vector<Alert> alerts =
+        engine.evaluate(reading(SensorType::Wind, 25.0), "Minsk",
+                        at_minutes(0));
+
+    REQUIRE(alerts.size() == 1);
+    REQUIRE(alerts.front().expires_at() == at_minutes(45));
+}
+
 TEST_CASE("Alert engine ignores non-matching readings", "[alerts][engine]") {
     AlertEngine engine;
     AlertRule rule = make_wind_rule("wind", 20.0, "Minsk");
@@ -197,6 +212,7 @@ TEST_CASE("Notification starts pending and describes itself", "[alerts][notify]"
     REQUIRE_FALSE(notification.is_delivered());
     REQUIRE_FALSE(notification.is_failed());
     REQUIRE(notification.status() == NotificationStatus::Pending);
+    REQUIRE(notification.attempts() == 0);
     REQUIRE(notification.failure_reason().empty());
     REQUIRE(notification.describe() ==
             "email to Alice: Storm (pending)");
@@ -232,6 +248,7 @@ TEST_CASE("Notification can fail", "[alerts][notify]") {
 
     REQUIRE(notification.is_failed());
     REQUIRE(notification.status() == NotificationStatus::Failed);
+    REQUIRE(notification.attempts() == 1);
     REQUIRE(notification.failure_reason() == "smtp down");
     REQUIRE(notification.describe() == "sms to Alice: Storm (failed)");
     REQUIRE_THROWS_AS(notification.delivered_at(), InvalidAlertException);

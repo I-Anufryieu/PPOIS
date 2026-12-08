@@ -44,6 +44,7 @@ void Notification::mark_failed(std::string reason) {
     }
     failure_reason_ = std::move(reason);
     status_ = NotificationStatus::Failed;
+    ++attempts_;
 }
 
 std::string Notification::describe() const {
@@ -80,4 +81,8 @@ const std::string& Notification::failure_reason() const {
 
 NotificationStatus Notification::status() const {
     return status_;
+}
+
+int Notification::attempts() const {
+    return attempts_;
 }

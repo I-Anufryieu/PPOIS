@@ -26,6 +26,25 @@ TEST_CASE("Sensor stores its configuration", "[stations]") {
     REQUIRE(sensor.describe() == "temp-1 (temperature, C)");
 }
 
+TEST_CASE("Sensor stores manufacturing details", "[stations]") {
+    const Sensor sensor("temp-1", SensorType::Temperature, "C", -50.0, 60.0,
+                        "Acme", at_minutes(10), at_minutes(20));
+
+    REQUIRE(sensor.manufacturer() == "Acme");
+    REQUIRE(sensor.installed_at() == at_minutes(10));
+    REQUIRE(sensor.last_calibrated_at() == at_minutes(20));
+    REQUIRE(sensor.describe() == "temp-1 (temperature, C) by Acme");
+}
+
+TEST_CASE("Sensor records the calibration time", "[stations]") {
+    Sensor sensor = make_temperature_sensor();
+
+    REQUIRE(sensor.last_calibrated_at() == Timestamp{});
+    sensor.calibrate(0.5, at_minutes(15));
+    REQUIRE(sensor.calibration_offset() == Approx(0.5));
+    REQUIRE(sensor.last_calibrated_at() == at_minutes(15));
+}
+
 TEST_CASE("Sensor rejects an invalid configuration", "[stations]") {
     REQUIRE_THROWS_AS(Sensor("", SensorType::Temperature, "C", -50.0, 60.0),
                       InvalidStationException);
@@ -198,6 +217,16 @@ TEST_CASE("Weather station stores identity and location", "[stations]") {
     REQUIRE(station.sensor_count() == 0);
     REQUIRE(station.reading_count() == 0);
     REQUIRE(station.describe() == "Minsk [msk], Minsk, active");
+}
+
+TEST_CASE("Weather station stores installation details", "[stations]") {
+    const GeoLocation location = make_location("Minsk", 53.9, 27.5667);
+    const WeatherStation station("msk", "Minsk", location, at_minutes(5),
+                                 "Rooftop");
+
+    REQUIRE(station.installed_at() == at_minutes(5));
+    REQUIRE(station.description() == "Rooftop");
+    REQUIRE(station.describe() == "Minsk [msk], Minsk, active (Rooftop)");
 }
 
 TEST_CASE("Weather station rejects an empty identity", "[stations]") {

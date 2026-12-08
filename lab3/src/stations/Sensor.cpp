@@ -8,10 +8,13 @@
 #include <utility>
 
 Sensor::Sensor(std::string id, SensorType type, std::string unit,
-               double min_value, double max_value)
+               double min_value, double max_value, std::string manufacturer,
+               Timestamp installed_at, Timestamp last_calibrated_at)
     : id_(std::move(id)), type_(type), status_(SensorStatus::Active),
       unit_(std::move(unit)), min_value_(min_value), max_value_(max_value),
-      calibration_offset_(DEFAULT_CALIBRATION_OFFSET) {
+      calibration_offset_(DEFAULT_CALIBRATION_OFFSET),
+      manufacturer_(std::move(manufacturer)), installed_at_(installed_at),
+      last_calibrated_at_(last_calibrated_at) {
     if (id_.empty()) {
         throw InvalidStationException("Идентификатор датчика не может быть пустым");
     }
@@ -36,11 +39,14 @@ void Sensor::set_status(SensorStatus status) {
     status_ = status;
 }
 
-void Sensor::calibrate(double offset) {
+void Sensor::calibrate(double offset, Timestamp calibrated_at) {
     if (!std::isfinite(offset) || std::abs(offset) > MAX_CALIBRATION_OFFSET) {
         throw InvalidMeasurementException("Калибровочная поправка вне допустимого диапазона");
     }
     calibration_offset_ = offset;
+    if (calibrated_at != Timestamp{}) {
+        last_calibrated_at_ = calibrated_at;
+    }
 }
 
 double Sensor::apply_calibration(double raw_value) const {
@@ -62,7 +68,11 @@ SensorReading Sensor::measure(double raw_value, Timestamp taken_at) const {
 }
 
 std::string Sensor::describe() const {
-    return id_ + " (" + to_string(type_) + ", " + unit_ + ")";
+    std::string text = id_ + " (" + to_string(type_) + ", " + unit_ + ")";
+    if (!manufacturer_.empty()) {
+        text += " by " + manufacturer_;
+    }
+    return text;
 }
 
 const std::string& Sensor::id() const {
@@ -91,4 +101,16 @@ double Sensor::max_value() const {
 
 double Sensor::calibration_offset() const {
     return calibration_offset_;
+}
+
+const std::string& Sensor::manufacturer() const {
+    return manufacturer_;
+}
+
+Timestamp Sensor::installed_at() const {
+    return installed_at_;
+}
+
+Timestamp Sensor::last_calibrated_at() const {
+    return last_calibrated_at_;
 }

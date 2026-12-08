@@ -90,6 +90,25 @@ TEST_CASE("Report works through its base interface", "[reports]") {
     REQUIRE(report.describe() == "Daily Minsk: 2 points, 10.0..20.0 C");
 }
 
+namespace {
+
+class AuthorReport : public Report {
+public:
+    using Report::Report;
+
+    std::string summary() const override { return "summary"; }
+};
+
+}
+
+TEST_CASE("Report stores its author", "[reports]") {
+    const AuthorReport report("Title", minsk(),
+                              DateRange(at_minutes(0), at_minutes(60)), "Bob");
+
+    REQUIRE(report.author() == "Bob");
+    REQUIRE(report.describe() == "Title: summary (Bob)");
+}
+
 TEST_CASE("Report rejects an empty title", "[reports]") {
     REQUIRE_THROWS_AS(DailyReport("", minsk(), make_day(0, {10.0})),
                       InvalidReportException);

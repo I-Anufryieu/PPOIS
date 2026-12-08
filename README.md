@@ -8,6 +8,7 @@
 |:---:|:---:|:---|:---|
 | 1 | C++17 | [Post machine](lab1/PostMachine/), [Turing machine](lab1/TuringMachine/) | Doxygen |
 | 2 | C++17 | [Theatre management system](lab2/) | [README](lab2/README.md) |
+| 3 | C++17 | [Weather forecast system](lab3/) | [README](lab3/README.md) |
 
 ## Requirements
 

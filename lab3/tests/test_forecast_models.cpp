@@ -49,6 +49,14 @@ TEST_CASE("Forecast model stores metadata", "[forecast][models]") {
     REQUIRE(model.describe() == "GFS 16.0, 13.0 km, 16 days, +/-1.5 C");
 }
 
+TEST_CASE("Forecast model stores its provider", "[forecast][models]") {
+    const ForecastModel model("GFS", "16.0", 13.0, 16, 1.5, "NOAA");
+
+    REQUIRE(model.provider() == "NOAA");
+    REQUIRE(model.describe() ==
+            "GFS 16.0, 13.0 km, 16 days, +/-1.5 C, by NOAA");
+}
+
 TEST_CASE("Forecast model uses a default expected error", "[forecast][models]") {
     const ForecastModel model("ICON", "2.6", 2.0, 7);
 

@@ -10,10 +10,10 @@
 
 ForecastModel::ForecastModel(std::string name, std::string version,
                              double resolution_km, int max_horizon_days,
-                             double expected_error_c)
+                             double expected_error_c, std::string provider)
     : name_(std::move(name)), version_(std::move(version)),
       resolution_km_(resolution_km), max_horizon_days_(max_horizon_days),
-      expected_error_c_(expected_error_c) {
+      expected_error_c_(expected_error_c), provider_(std::move(provider)) {
     if (name_.empty()) {
         throw InvalidForecastException("Название модели прогноза не может быть пустым");
     }
@@ -51,6 +51,9 @@ std::string ForecastModel::describe() const {
     stream << full_name() << ", " << std::fixed << std::setprecision(1)
            << resolution_km_ << " km, " << max_horizon_days_ << " days, +/-"
            << expected_error_c_ << " C";
+    if (!provider_.empty()) {
+        stream << ", by " << provider_;
+    }
     return stream.str();
 }
 
@@ -72,4 +75,8 @@ int ForecastModel::max_horizon_days() const {
 
 double ForecastModel::expected_error_c() const {
     return expected_error_c_;
+}
+
+const std::string& ForecastModel::provider() const {
+    return provider_;
 }

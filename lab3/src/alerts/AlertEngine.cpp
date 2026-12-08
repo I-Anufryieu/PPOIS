@@ -61,10 +61,13 @@ std::vector<Alert> AlertEngine::evaluate(const SensorReading& reading,
         }
         const std::string alert_id =
             rule.id() + "-" + std::to_string(next_alert_id_++);
+        const int minutes = duration_minutes == DEFAULT_ALERT_DURATION_MINUTES
+                                ? rule.duration_minutes()
+                                : duration_minutes;
         const Alert alert(
             alert_id, rule.level(), region, rule.name(),
             build_message(rule, reading), issued_at,
-            issued_at + std::chrono::minutes(duration_minutes), rule.id());
+            issued_at + std::chrono::minutes(minutes), rule.id());
         history_.add(alert);
         generated.push_back(alert);
     }

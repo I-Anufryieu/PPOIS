@@ -12,7 +12,8 @@
 class ForecastPoint {
 public:
     ForecastPoint(Timestamp valid_at, Temperature temperature, Wind wind,
-                  Precipitation precipitation, ConfidenceInterval temperature_interval);
+                  Precipitation precipitation,
+                  const ConfidenceInterval& temperature_interval);
 
     bool is_valid_at(Timestamp moment) const;
     double feels_like() const;

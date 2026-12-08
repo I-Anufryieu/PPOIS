@@ -48,6 +48,7 @@ TEST_CASE("Alert rule stores its condition", "[alerts][rules]") {
     REQUIRE(rule.metric() == SensorType::Wind);
     REQUIRE(rule.comparison() == ComparisonOperator::GreaterThan);
     REQUIRE(rule.threshold() == Approx(20.0));
+    REQUIRE(rule.duration_minutes() == DEFAULT_ALERT_DURATION_MINUTES);
     REQUIRE(rule.is_enabled());
     REQUIRE(rule.describe() ==
             "rule-1 Wind gusts [Minsk]: wind > 20.0 (warning)");
@@ -151,6 +152,17 @@ TEST_CASE("Alert rule rejects invalid conditions", "[alerts][rules]") {
         AlertRule("r1", "Wind", make_warning(), SensorType::Wind,
                   ComparisonOperator::GreaterThan, infinity),
         InvalidAlertException);
+    REQUIRE_THROWS_AS(
+        AlertRule("r1", "Wind", make_warning(), SensorType::Wind,
+                  ComparisonOperator::GreaterThan, 20.0, "", 0),
+        InvalidAlertException);
+}
+
+TEST_CASE("Alert rule stores a custom duration", "[alerts][rules]") {
+    const AlertRule rule("r1", "Wind", make_warning(), SensorType::Wind,
+                         ComparisonOperator::GreaterThan, 20.0, "", 45);
+
+    REQUIRE(rule.duration_minutes() == 45);
 }
 
 TEST_CASE("Alert stores its content and timing", "[alerts]") {
@@ -245,6 +257,20 @@ TEST_CASE("Alert history stores unique alerts", "[alerts][history]") {
     REQUIRE(history.remove("a-1"));
     REQUIRE_FALSE(history.remove("a-1"));
     REQUIRE(history.empty());
+}
+
+TEST_CASE("Alert history enforces a size limit", "[alerts][history]") {
+    AlertHistory history;
+    history.set_max_entries(2);
+
+    REQUIRE(history.max_entries() == 2);
+    history.add(make_alert("a-1", make_warning(), "Minsk", 0, 100));
+    history.add(make_alert("a-2", make_warning(), "Minsk", 0, 100));
+    history.add(make_alert("a-3", make_warning(), "Minsk", 0, 100));
+
+    REQUIRE(history.size() == 2);
+    REQUIRE(history.find("a-1") == nullptr);
+    REQUIRE(history.find("a-3") != nullptr);
 }
 
 TEST_CASE("Alert history finds active alerts", "[alerts][history]") {

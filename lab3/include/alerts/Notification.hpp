@@ -27,6 +27,7 @@ public:
     Timestamp delivered_at() const;
     const std::string& failure_reason() const;
     NotificationStatus status() const;
+    int attempts() const;
 
 private:
     Alert alert_;
@@ -36,4 +37,5 @@ private:
     Timestamp delivered_at_{};
     std::string failure_reason_;
     NotificationStatus status_;
+    int attempts_ = 0;
 };

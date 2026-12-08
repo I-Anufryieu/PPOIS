@@ -2,9 +2,12 @@
 
 #include <utility>
 
-Subscriber::Subscriber(User user, std::string region, AlertLevel minimum_level)
+Subscriber::Subscriber(User user, std::string region, AlertLevel minimum_level,
+                       std::string language,
+                       std::size_t max_notifications_per_day)
     : user_(std::move(user)), region_(std::move(region)),
-      minimum_level_(std::move(minimum_level)) {}
+      minimum_level_(std::move(minimum_level)), language_(std::move(language)),
+      max_notifications_per_day_(max_notifications_per_day) {}
 
 bool Subscriber::add_channel(const AlertChannel& channel) {
     if (has_channel(channel.type())) {
@@ -81,9 +84,14 @@ std::size_t Subscriber::enabled_channel_count() const {
 
 std::string Subscriber::describe() const {
     const std::size_t count = channel_count();
-    return user_.name() + " [" + user_.id() + "]: " +
-           to_string(minimum_level_.severity()) + "+, " +
-           std::to_string(count) + (count == 1 ? " channel" : " channels");
+    std::string text = user_.name() + " [" + user_.id() + "]: " +
+                       to_string(minimum_level_.severity()) + "+, " +
+                       std::to_string(count) +
+                       (count == 1 ? " channel" : " channels");
+    if (language_ != "ru") {
+        text += ", " + language_;
+    }
+    return text;
 }
 
 const User& Subscriber::user() const {
@@ -100,4 +108,12 @@ const AlertLevel& Subscriber::minimum_level() const {
 
 const std::vector<AlertChannel>& Subscriber::channels() const {
     return channels_;
+}
+
+const std::string& Subscriber::language() const {
+    return language_;
+}
+
+std::size_t Subscriber::max_notifications_per_day() const {
+    return max_notifications_per_day_;
 }

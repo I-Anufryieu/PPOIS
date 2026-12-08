@@ -7,6 +7,9 @@ bool AlertHistory::add(const Alert& alert) {
         return false;
     }
     alerts_.push_back(alert);
+    if (max_entries_ > 0 && alerts_.size() > max_entries_) {
+        alerts_.erase(alerts_.begin());
+    }
     return true;
 }
 
@@ -95,4 +98,15 @@ bool AlertHistory::empty() const {
 
 const std::vector<Alert>& AlertHistory::alerts() const {
     return alerts_;
+}
+
+void AlertHistory::set_max_entries(std::size_t limit) {
+    max_entries_ = limit;
+    while (max_entries_ > 0 && alerts_.size() > max_entries_) {
+        alerts_.erase(alerts_.begin());
+    }
+}
+
+std::size_t AlertHistory::max_entries() const {
+    return max_entries_;
 }

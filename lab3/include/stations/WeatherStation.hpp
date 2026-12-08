@@ -12,7 +12,9 @@
 
 class WeatherStation {
 public:
-    WeatherStation(std::string id, std::string name, GeoLocation location);
+    WeatherStation(std::string id, std::string name, GeoLocation location,
+                   Timestamp installed_at = Timestamp{},
+                   std::string description = "");
 
     bool is_operational() const;
     void set_status(StationStatus status);
@@ -32,6 +34,8 @@ public:
     const std::vector<SensorReading>& readings() const;
     std::size_t sensor_count() const;
     std::size_t reading_count() const;
+    Timestamp installed_at() const;
+    const std::string& description() const;
 
 private:
     std::string id_;
@@ -40,4 +44,6 @@ private:
     StationStatus status_;
     std::vector<Sensor> sensors_;
     std::vector<SensorReading> readings_;
+    Timestamp installed_at_;
+    std::string description_;
 };

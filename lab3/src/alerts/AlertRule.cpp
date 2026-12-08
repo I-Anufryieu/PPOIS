@@ -30,10 +30,10 @@ bool compare(double value, ComparisonOperator comparison, double threshold) {
 
 AlertRule::AlertRule(std::string id, std::string name, AlertLevel level,
                      SensorType metric, ComparisonOperator comparison,
-                     double threshold, std::string region)
+                     double threshold, std::string region, int duration_minutes)
     : id_(std::move(id)), name_(std::move(name)), level_(std::move(level)),
       region_(std::move(region)), metric_(metric), comparison_(comparison),
-      threshold_(threshold), enabled_(true) {
+      threshold_(threshold), enabled_(true), duration_minutes_(duration_minutes) {
     if (id_.empty()) {
         throw InvalidAlertException("Идентификатор правила тревоги не может быть пустым");
     }
@@ -42,6 +42,9 @@ AlertRule::AlertRule(std::string id, std::string name, AlertLevel level,
     }
     if (!std::isfinite(threshold_)) {
         throw InvalidAlertException("Порог правила тревоги должен быть числом");
+    }
+    if (duration_minutes_ < MIN_ALERT_DURATION_MINUTES) {
+        throw InvalidAlertException("Длительность тревоги должна быть положительной");
     }
 }
 
@@ -109,4 +112,8 @@ ComparisonOperator AlertRule::comparison() const {
 
 double AlertRule::threshold() const {
     return threshold_;
+}
+
+int AlertRule::duration_minutes() const {
+    return duration_minutes_;
 }
