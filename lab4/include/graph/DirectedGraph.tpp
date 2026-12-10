@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <ostream>
 
 template <typename T>
 bool DirectedGraph<T>::empty() const {
@@ -225,4 +226,241 @@ bool DirectedGraph<T>::operator<=(const DirectedGraph& other) const {
 template <typename T>
 bool DirectedGraph<T>::operator>=(const DirectedGraph& other) const {
     return !(*this < other);
+}
+
+template <typename T>
+typename DirectedGraph<T>::vertex_iterator DirectedGraph<T>::begin() {
+    return vertex_iterator(this, 0);
+}
+
+template <typename T>
+typename DirectedGraph<T>::vertex_iterator DirectedGraph<T>::end() {
+    return vertex_iterator(this, vertices_.size());
+}
+
+template <typename T>
+typename DirectedGraph<T>::const_vertex_iterator DirectedGraph<T>::begin() const {
+    return const_vertex_iterator(this, 0);
+}
+
+template <typename T>
+typename DirectedGraph<T>::const_vertex_iterator DirectedGraph<T>::end() const {
+    return const_vertex_iterator(this, vertices_.size());
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::vertex_iterator> DirectedGraph<T>::rbegin() {
+    return std::reverse_iterator<vertex_iterator>(end());
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::vertex_iterator> DirectedGraph<T>::rend() {
+    return std::reverse_iterator<vertex_iterator>(begin());
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::const_vertex_iterator>
+DirectedGraph<T>::rbegin() const {
+    return std::reverse_iterator<const_vertex_iterator>(end());
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::const_vertex_iterator>
+DirectedGraph<T>::rend() const {
+    return std::reverse_iterator<const_vertex_iterator>(begin());
+}
+
+template <typename T>
+typename DirectedGraph<T>::edge_iterator DirectedGraph<T>::edges_begin() {
+    return edge_iterator(this, 0);
+}
+
+template <typename T>
+typename DirectedGraph<T>::edge_iterator DirectedGraph<T>::edges_end() {
+    return edge_iterator(this, vertices_.size() * vertices_.size());
+}
+
+template <typename T>
+typename DirectedGraph<T>::const_edge_iterator DirectedGraph<T>::edges_begin() const {
+    return const_edge_iterator(this, 0);
+}
+
+template <typename T>
+typename DirectedGraph<T>::const_edge_iterator DirectedGraph<T>::edges_end() const {
+    return const_edge_iterator(this, vertices_.size() * vertices_.size());
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::edge_iterator> DirectedGraph<T>::edges_rbegin() {
+    return std::reverse_iterator<edge_iterator>(edges_end());
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::edge_iterator> DirectedGraph<T>::edges_rend() {
+    return std::reverse_iterator<edge_iterator>(edges_begin());
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::const_edge_iterator>
+DirectedGraph<T>::edges_rbegin() const {
+    return std::reverse_iterator<const_edge_iterator>(edges_end());
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::const_edge_iterator>
+DirectedGraph<T>::edges_rend() const {
+    return std::reverse_iterator<const_edge_iterator>(edges_begin());
+}
+
+template <typename T>
+typename DirectedGraph<T>::incident_edge_iterator
+DirectedGraph<T>::incident_edges_begin(const vertex_type& vertex) {
+    return incident_edge_iterator(this, index_of(vertex), 0);
+}
+
+template <typename T>
+typename DirectedGraph<T>::incident_edge_iterator
+DirectedGraph<T>::incident_edges_end(const vertex_type& vertex) {
+    return incident_edge_iterator(this, index_of(vertex), 2 * vertices_.size());
+}
+
+template <typename T>
+typename DirectedGraph<T>::const_incident_edge_iterator
+DirectedGraph<T>::incident_edges_begin(const vertex_type& vertex) const {
+    return const_incident_edge_iterator(this, index_of(vertex), 0);
+}
+
+template <typename T>
+typename DirectedGraph<T>::const_incident_edge_iterator
+DirectedGraph<T>::incident_edges_end(const vertex_type& vertex) const {
+    return const_incident_edge_iterator(this, index_of(vertex), 2 * vertices_.size());
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::incident_edge_iterator>
+DirectedGraph<T>::incident_edges_rbegin(const vertex_type& vertex) {
+    return std::reverse_iterator<incident_edge_iterator>(incident_edges_end(vertex));
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::incident_edge_iterator>
+DirectedGraph<T>::incident_edges_rend(const vertex_type& vertex) {
+    return std::reverse_iterator<incident_edge_iterator>(incident_edges_begin(vertex));
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::const_incident_edge_iterator>
+DirectedGraph<T>::incident_edges_rbegin(const vertex_type& vertex) const {
+    return std::reverse_iterator<const_incident_edge_iterator>(incident_edges_end(vertex));
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::const_incident_edge_iterator>
+DirectedGraph<T>::incident_edges_rend(const vertex_type& vertex) const {
+    return std::reverse_iterator<const_incident_edge_iterator>(incident_edges_begin(vertex));
+}
+
+template <typename T>
+typename DirectedGraph<T>::adjacent_vertex_iterator
+DirectedGraph<T>::adjacent_vertices_begin(const vertex_type& vertex) {
+    return adjacent_vertex_iterator(this, index_of(vertex), 0);
+}
+
+template <typename T>
+typename DirectedGraph<T>::adjacent_vertex_iterator
+DirectedGraph<T>::adjacent_vertices_end(const vertex_type& vertex) {
+    return adjacent_vertex_iterator(this, index_of(vertex), vertices_.size());
+}
+
+template <typename T>
+typename DirectedGraph<T>::const_adjacent_vertex_iterator
+DirectedGraph<T>::adjacent_vertices_begin(const vertex_type& vertex) const {
+    return const_adjacent_vertex_iterator(this, index_of(vertex), 0);
+}
+
+template <typename T>
+typename DirectedGraph<T>::const_adjacent_vertex_iterator
+DirectedGraph<T>::adjacent_vertices_end(const vertex_type& vertex) const {
+    return const_adjacent_vertex_iterator(this, index_of(vertex), vertices_.size());
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::adjacent_vertex_iterator>
+DirectedGraph<T>::adjacent_vertices_rbegin(const vertex_type& vertex) {
+    return std::reverse_iterator<adjacent_vertex_iterator>(adjacent_vertices_end(vertex));
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::adjacent_vertex_iterator>
+DirectedGraph<T>::adjacent_vertices_rend(const vertex_type& vertex) {
+    return std::reverse_iterator<adjacent_vertex_iterator>(adjacent_vertices_begin(vertex));
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::const_adjacent_vertex_iterator>
+DirectedGraph<T>::adjacent_vertices_rbegin(const vertex_type& vertex) const {
+    return std::reverse_iterator<const_adjacent_vertex_iterator>(adjacent_vertices_end(vertex));
+}
+
+template <typename T>
+std::reverse_iterator<typename DirectedGraph<T>::const_adjacent_vertex_iterator>
+DirectedGraph<T>::adjacent_vertices_rend(const vertex_type& vertex) const {
+    return std::reverse_iterator<const_adjacent_vertex_iterator>(adjacent_vertices_begin(vertex));
+}
+
+template <typename T>
+typename DirectedGraph<T>::vertex_iterator
+DirectedGraph<T>::remove_vertex(vertex_iterator position) {
+    vertex_iterator found = begin();
+    while (found != end() && !(found == position)) {
+        ++found;
+    }
+    if (found == end()) {
+        throw InvalidIteratorException("Итератор вершины не принадлежит этому графу");
+    }
+    const auto offset = std::distance(begin(), found);
+    const size_type index = static_cast<size_type>(offset);
+    remove_vertex(*found);
+    return vertex_iterator(this, index);
+}
+
+template <typename T>
+typename DirectedGraph<T>::edge_iterator
+DirectedGraph<T>::remove_edge(edge_iterator position) {
+    edge_iterator found = edges_begin();
+    while (found != edges_end() && !(found == position)) {
+        ++found;
+    }
+    if (found == edges_end()) {
+        throw InvalidIteratorException("Итератор ребра не принадлежит этому графу");
+    }
+    const edge_type edge = *found;
+    remove_edge(edge.first, edge.second);
+    ++position;
+    return position;
+}
+
+template <typename T>
+std::ostream& operator<<(std::ostream& stream, const DirectedGraph<T>& graph) {
+    stream << "V{";
+    bool first = true;
+    std::for_each(graph.begin(), graph.end(), [&stream, &first](const T& vertex) {
+        if (!first) {
+            stream << ", ";
+        }
+        stream << vertex;
+        first = false;
+    });
+    stream << "} E{";
+    first = true;
+    std::for_each(graph.edges_begin(), graph.edges_end(),
+                  [&stream, &first](const typename DirectedGraph<T>::edge_type& edge) {
+        if (!first) {
+            stream << ", ";
+        }
+        stream << edge.first << " -> " << edge.second;
+        first = false;
+    });
+    stream << "}";
+    return stream;
 }

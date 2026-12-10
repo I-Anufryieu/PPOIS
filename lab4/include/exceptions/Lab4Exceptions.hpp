@@ -42,3 +42,8 @@ class LoopEdgeException : public GraphException {
 public:
     explicit LoopEdgeException(const std::string& message);
 };
+
+class InvalidIteratorException : public GraphException {
+public:
+    explicit InvalidIteratorException(const std::string& message);
+};

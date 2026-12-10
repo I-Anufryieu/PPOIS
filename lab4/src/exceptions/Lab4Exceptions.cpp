@@ -23,3 +23,6 @@ DuplicateEdgeException::DuplicateEdgeException(const std::string& message)
 
 LoopEdgeException::LoopEdgeException(const std::string& message)
     : GraphException(message) {}
+
+InvalidIteratorException::InvalidIteratorException(const std::string& message)
+    : GraphException(message) {}
