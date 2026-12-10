@@ -66,12 +66,17 @@ cmake --build build --target weather_cli
 | User | 6 | 2 | — |
 | UvIndex | 1 | 3 | — |
 | Visibility | 1 | 4 | — |
-| WeatherException | 0 | 1 | Специализированные исключения |
+| WeatherException | 0 | 1 | — |
 | WeatherFacade | 4 | 5 | AlertService, ForecastService, StationService, SubscriptionService |
 | WeatherQuery | 3 | 2 | DateRange, GeoLocation |
 | WeatherStation | 8 | 8 | GeoLocation, Sensor, SensorReading |
 | WeeklyReport | 1 | 8 | ForecastDay |
 | Wind | 2 | 5 | — |
+
+Наследование в счёт ассоциаций не входит: в таблице указаны только связи через поля
+и параметры методов. Иерархия (`SimulatedForecastProvider → ForecastProvider`,
+отчёты → `Report`, `WeatherException` → специализированные исключения) описана
+отдельно и в статистику ассоциаций не включена.
 
 #### Исключения (12)
 
@@ -94,5 +99,5 @@ cmake --build build --target weather_cli
 |---|---:|
 | Поля | 153 |
 | Поведения | 233 |
-| Ассоциации | 45 |
+| Ассоциации (поля и параметры) | 44 |
 | Исключения | 12 |
