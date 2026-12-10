@@ -50,6 +50,49 @@ typename DirectedGraph<T>::size_type DirectedGraph<T>::edge_count() const {
 }
 
 template <typename T>
+typename DirectedGraph<T>::size_type DirectedGraph<T>::in_degree(const vertex_type& vertex) const {
+    return in_degree_at(index_of(vertex));
+}
+
+template <typename T>
+typename DirectedGraph<T>::size_type DirectedGraph<T>::out_degree(const vertex_type& vertex) const {
+    return out_degree_at(index_of(vertex));
+}
+
+template <typename T>
+typename DirectedGraph<T>::size_type DirectedGraph<T>::vertex_degree(const vertex_type& vertex) const {
+    const size_type index = index_of(vertex);
+    return in_degree_at(index) + out_degree_at(index);
+}
+
+template <typename T>
+typename DirectedGraph<T>::size_type DirectedGraph<T>::edge_degree(
+    const vertex_type& from, const vertex_type& to) const {
+    const size_type from_index = index_of(from);
+    const size_type to_index = index_of(to);
+    if (!adjacency_[from_index][to_index]) {
+        throw EdgeNotFoundException("Ребро не найдено в графе");
+    }
+
+    size_type count = 0;
+    for (size_type row = 0; row < adjacency_.size(); ++row) {
+        for (size_type column = 0; column < adjacency_.size(); ++column) {
+            if (!adjacency_[row][column]) {
+                continue;
+            }
+            if (row == from_index && column == to_index) {
+                continue;
+            }
+            if (row == from_index || row == to_index ||
+                column == from_index || column == to_index) {
+                ++count;
+            }
+        }
+    }
+    return count;
+}
+
+template <typename T>
 void DirectedGraph<T>::add_vertex(const vertex_type& vertex) {
     const auto inserted = indices_.emplace(vertex, vertices_.size());
     if (!inserted.second) {
@@ -109,4 +152,77 @@ typename DirectedGraph<T>::size_type DirectedGraph<T>::index_of(const vertex_typ
         throw VertexNotFoundException("Вершина не найдена в графе");
     }
     return entry->second;
+}
+
+template <typename T>
+typename DirectedGraph<T>::size_type DirectedGraph<T>::in_degree_at(size_type index) const {
+    size_type count = 0;
+    for (const auto& row : adjacency_) {
+        if (row[index]) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+template <typename T>
+typename DirectedGraph<T>::size_type DirectedGraph<T>::out_degree_at(size_type index) const {
+    return static_cast<size_type>(std::count(adjacency_[index].begin(), adjacency_[index].end(), true));
+}
+
+template <typename T>
+typename DirectedGraph<T>::canonical_form DirectedGraph<T>::canonical() const {
+    std::vector<vertex_type> sorted_vertices = vertices_;
+    std::sort(sorted_vertices.begin(), sorted_vertices.end());
+
+    std::map<vertex_type, size_type> positions;
+    for (size_type position = 0; position < sorted_vertices.size(); ++position) {
+        positions.emplace(sorted_vertices[position], position);
+    }
+
+    std::vector<edge_indices> edges;
+    edges.reserve(edge_count());
+    for (size_type row = 0; row < adjacency_.size(); ++row) {
+        for (size_type column = 0; column < adjacency_.size(); ++column) {
+            if (!adjacency_[row][column]) {
+                continue;
+            }
+            const size_type from = positions.at(vertices_[row]);
+            const size_type to = positions.at(vertices_[column]);
+            edges.emplace_back(from, to);
+        }
+    }
+    std::sort(edges.begin(), edges.end());
+
+    return std::make_pair(sorted_vertices, edges);
+}
+
+template <typename T>
+bool DirectedGraph<T>::operator==(const DirectedGraph& other) const {
+    return canonical() == other.canonical();
+}
+
+template <typename T>
+bool DirectedGraph<T>::operator!=(const DirectedGraph& other) const {
+    return !(*this == other);
+}
+
+template <typename T>
+bool DirectedGraph<T>::operator<(const DirectedGraph& other) const {
+    return canonical() < other.canonical();
+}
+
+template <typename T>
+bool DirectedGraph<T>::operator>(const DirectedGraph& other) const {
+    return other < *this;
+}
+
+template <typename T>
+bool DirectedGraph<T>::operator<=(const DirectedGraph& other) const {
+    return !(other < *this);
+}
+
+template <typename T>
+bool DirectedGraph<T>::operator>=(const DirectedGraph& other) const {
+    return !(*this < other);
 }

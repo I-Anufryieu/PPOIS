@@ -27,14 +27,32 @@ public:
     size_type vertex_count() const;
     size_type edge_count() const;
 
+    size_type in_degree(const vertex_type& vertex) const;
+    size_type out_degree(const vertex_type& vertex) const;
+    size_type vertex_degree(const vertex_type& vertex) const;
+    size_type edge_degree(const vertex_type& from, const vertex_type& to) const;
+
     void add_vertex(const vertex_type& vertex);
     void remove_vertex(const vertex_type& vertex);
 
     void add_edge(const vertex_type& from, const vertex_type& to);
     void remove_edge(const vertex_type& from, const vertex_type& to);
 
+    bool operator==(const DirectedGraph& other) const;
+    bool operator!=(const DirectedGraph& other) const;
+    bool operator<(const DirectedGraph& other) const;
+    bool operator>(const DirectedGraph& other) const;
+    bool operator<=(const DirectedGraph& other) const;
+    bool operator>=(const DirectedGraph& other) const;
+
 private:
+    using edge_indices = std::pair<size_type, size_type>;
+    using canonical_form = std::pair<std::vector<vertex_type>, std::vector<edge_indices>>;
+
     size_type index_of(const vertex_type& vertex) const;
+    size_type in_degree_at(size_type index) const;
+    size_type out_degree_at(size_type index) const;
+    canonical_form canonical() const;
 
     std::vector<vertex_type> vertices_;
     std::vector<std::vector<bool>> adjacency_;
