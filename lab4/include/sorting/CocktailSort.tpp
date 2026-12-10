@@ -8,7 +8,7 @@
 namespace cocktail_detail {
 
 template <typename Iterator>
-using DifferenceType = typename std::iterator_traits<Iterator>::difference_type;
+using DifferenceType = typename std::iterator_traits<Iterator>::difference_type;    
 
 template <typename Iterator, typename Compare>
 bool bubble_forward(Iterator first, DifferenceType<Iterator> left,
@@ -40,31 +40,23 @@ bool bubble_backward(Iterator first, DifferenceType<Iterator> left,
     return swapped;
 }
 
-}  // namespace cocktail_detail
+}  
 
 template <typename Iterator, typename Compare>
 void cocktail_sort(Iterator first, Iterator last, Compare compare) {
     using Difference = cocktail_detail::DifferenceType<Iterator>;
 
     const Difference length = std::distance(first, last);
-    if (length < 2) {
-        return;
-    }
-
+    if (length < 2) return;
+    
     Difference left = 0;
     Difference right = length - 1;
 
     while (left < right) {
-        if (!cocktail_detail::bubble_forward(first, left, right, compare)) {
-            return;
-        }
+        if (!cocktail_detail::bubble_forward(first, left, right, compare)) return;
         --right;
-        if (left == right) {
-            return;
-        }
-        if (!cocktail_detail::bubble_backward(first, left, right, compare)) {
-            return;
-        }
+        if (left == right) return;
+        if (!cocktail_detail::bubble_backward(first, left, right, compare)) return;
         ++left;
     }
 }
